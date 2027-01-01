@@ -60,7 +60,7 @@ test('a day opens to read, and leads to the same day in Planner', async ({ page 
 
   await day(page, 'Thu').click()
   await peek(page, 'Thu').getByRole('button', { name: 'Open in Planner' }).click()
-  await expect(page.getByRole('article', { name: /^Thu / })).toBeVisible()
+  await expect(page.getByRole('row', { name: /^Thu / })).toBeInViewport()
 })
 
 test('a screenshot can be added from a day', async ({ page }) => {
@@ -86,7 +86,7 @@ test('the readiness strip lists what to do and follows the plan', async ({ page 
   const list = page.getByRole('dialog', { name: 'Not booked yet' })
   await expect(list.getByRole('listitem')).toHaveText([/Scenic train.*Wed .*10:30/, /Pottery workshop.*Thu /])
   await list.getByRole('button', { name: /Pottery/ }).click()
-  const planned = page.getByRole('article', { name: /^Thu / })
+  const planned = page.getByRole('row', { name: /^Thu / })
   await planned.getByRole('button', { name: 'Booking: Not Booked' }).click()
   await expect(planned.getByRole('button', { name: 'Booking: Booked' })).toBeVisible()
   await page.getByRole('link', { name: 'Calendar', exact: true }).click()

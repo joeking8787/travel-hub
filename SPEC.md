@@ -63,8 +63,8 @@ Because the compiled site is hosted on a **public** GitHub Pages URL:
 - **`researchNotes` (Pre-Trip Research Scratchpads):**
   - `id`, `tripId`, `title`, `partId` (`string | null`), `linkedDayId` (`string | null`), `tags` (`string[]`), `content` (`string`, auto-saved), `promotions` (`{ line, cardId }[]`, the cards made from its lines), `isPinned` (`boolean`), `updatedAt`, `order`
 - **`attachments` (Screenshots, Maps, Timetables, QR Tickets):**
-  - `id`, `tripId`, `fileName`, `mimeType`, `blob` (`Blob`), `thumbnailBlob` (`Blob | null`), `caption`, `targetType` (`'DAY' | 'CARD' | 'STAY' | 'RESEARCH' | 'UNASSIGNED'`), `dayId`, `cardId`, `stayId`, `researchNoteId`, `createdAt`
-- **`settings`:** `key`, `value` (which trip is open)
+  - `id`, `tripId`, `fileName`, `mimeType`, `blob` (`Blob`), `thumbnailBlob` (`Blob | null`), `caption`, `targetType` (`'DAY' | 'CARD' | 'STAY' | 'RESEARCH' | 'UNASSIGNED'`), `dayId`, `cardId`, `stayId`, `researchNoteId`, `section` (`sectionGroup | null`, the Planner cell a day's screenshot was added in), `createdAt`
+- **`settings`:** `key`, `value` (which trip is open, and the desktop Planner's layout on this device)
 
 ---
 
@@ -75,6 +75,6 @@ Because the compiled site is hosted on a **public** GitHub Pages URL:
   1. **Foundation:** Vite + React + TS + Tailwind + `lucide-react` + `Dexie` + `vite-plugin-pwa` (including `share_target`, `base: './'`, zero CDNs, `.github/workflows/deploy.yml`).
   2. **Data & Backup:** IndexedDB schema, Demo Trip seeder, `.tripbundle.zip` / `.json` export-import.
   3. **Screenshot Engine:** Global + contextual `Ctrl+V` paste, drag-drop, Android `📷` picker, thumbnail generator, and zoomable Lightbox viewer.
-  4. **Planner + Visible Backlog:** 3-tab navigation; time-slot board with fast inline `[+]` entry, `[1-Day | All Days]` toggle, inline trip title/dates, Part, Day and route editing, Stay popover, and persistent Backlog with drag-drop & 2-tap `[Assign ->]`.
+  4. **Planner + Visible Backlog:** 3-tab navigation; expandable matrix on desktop and time-slot days on smaller screens, with fast inline entry, inline trip title/dates, Part, Day and route editing, Stay popover, and collapsible Backlog with drag-drop & 2-tap `[Assign ->]`.
   5. **Calendar + Print:** Weekly Calendar with Stay ribbons, Readiness Radar & Quick-Peek drawer; `[📄 Print]` full itinerary with `@media print`.
   6. **Research Hub & Mobile Polish:** Auto-saving Research scratchpads with 1-click `[→ Promote]` to Backlog/Day, Screenshot Vault sub-tab, offline verification, `44px` Android touch ergonomics.

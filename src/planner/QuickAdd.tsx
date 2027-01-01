@@ -10,10 +10,12 @@ interface Props {
   onEscape?: () => void
   autoFocus?: boolean
   ref?: Ref<HTMLInputElement>
+  /** Replaces the look of a field that is always there. */
+  className?: string
 }
 
 /** Adds one item after another: Enter saves and stays in the field. */
-export function QuickAdd({ label, hint, onAdd, onEscape, autoFocus, ref }: Props) {
+export function QuickAdd({ label, hint, onAdd, onEscape, autoFocus, ref, className }: Props) {
   const draft = useDraft('', async (text) => {
     const saved = await onAdd(text)
     if (!saved) draft.change(text)
@@ -25,6 +27,7 @@ export function QuickAdd({ label, hint, onAdd, onEscape, autoFocus, ref }: Props
   }
   return (
     <form
+      className="min-w-0 flex-1"
       onSubmit={(event) => {
         event.preventDefault()
         add()
@@ -36,7 +39,8 @@ export function QuickAdd({ label, hint, onAdd, onEscape, autoFocus, ref }: Props
         autoComplete="off"
         enterKeyHint="enter"
         aria-label={`New in ${label}`}
-        placeholder={`${hint}, then Enter`}
+        placeholder={className ? hint : `${hint}, then Enter`}
+        data-cell-stop={className ? '' : undefined}
         value={draft.value}
         onChange={(event) => draft.change(event.target.value)}
         onBlur={add}
@@ -45,7 +49,7 @@ export function QuickAdd({ label, hint, onAdd, onEscape, autoFocus, ref }: Props
           draft.clear()
           onEscape?.()
         }}
-        className="h-11 w-full rounded-md border border-line-strong bg-surface px-3 md:h-9"
+        className={className ?? 'h-11 w-full rounded-md border border-line-strong bg-surface px-3 md:h-9'}
       />
     </form>
   )

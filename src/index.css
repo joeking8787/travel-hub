@@ -30,8 +30,20 @@
   --color-venue-soft: #fffbeb;
   --color-venue-line: #fde68a;
 
-  /* Category stripes. */
+  /* Category stripes, and the tints of the Planner's columns. */
   --color-transit: #0284c7;
+  --color-transit-soft: #f0f9ff;
+  --color-transit-line: #bae6fd;
+  --color-transit-ink: #0369a1;
+  --color-activity-soft: #f0fdfa;
+  --color-activity-line: #99f6e4;
+  --color-activity-ink: #0f766e;
+  --color-food-soft: #fff7ed;
+  --color-food-line: #fed7aa;
+  --color-food-ink: #c2410c;
+  --color-stay-soft: #f5f3ff;
+  --color-stay-line: #ddd6fe;
+  --color-stay-ink: #6d28d9;
   --color-food: #ea580c;
   --color-shopping: #7c3aed;
   --color-activity: #0d9488;
@@ -88,6 +100,18 @@
     --color-venue-line: #92400e;
 
     --color-transit: #38bdf8;
+    --color-transit-soft: #0b2236;
+    --color-transit-line: #0c4a6e;
+    --color-transit-ink: #7dd3fc;
+    --color-activity-soft: #0a2624;
+    --color-activity-line: #115e59;
+    --color-activity-ink: #5eead4;
+    --color-food-soft: #331a0b;
+    --color-food-line: #9a3412;
+    --color-food-ink: #fdba74;
+    --color-stay-soft: #211a3d;
+    --color-stay-line: #4c1d95;
+    --color-stay-ink: #c4b5fd;
     --color-food: #fb923c;
     --color-shopping: #a78bfa;
     --color-activity: #2dd4bf;

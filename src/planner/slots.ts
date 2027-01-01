@@ -54,6 +54,31 @@ export function parseEntry(text: string): { exactTime: string | null; title: str
   return { exactTime: `${String(hour).padStart(2, '0')}:${minute ?? '00'}`, title }
 }
 
+const PREFIXES = new Map<string, { slot: Slot; category?: Card['category'] }>(Object.entries({
+  breakfast: { slot: 'MORNING', category: 'FOOD' },
+  morning: { slot: 'MORNING' },
+  lunch: { slot: 'AFTERNOON', category: 'FOOD' },
+  afternoon: { slot: 'AFTERNOON' },
+  evening: { slot: 'EVENING' },
+  dinner: { slot: 'EVENING', category: 'FOOD' },
+  supper: { slot: 'SUPPER_NIGHT', category: 'FOOD' },
+  night: { slot: 'SUPPER_NIGHT' },
+}))
+
+/** Reads `Dinner: 18:30 Sushi` as well as what `parseEntry` does. The time of day is `null` if none was named. */
+export function parsePlan(text: string) {
+  const match = /^(\w+)\s*:\s*(\S.*)$/s.exec(text.trim())
+  const named = match && PREFIXES.get(match[1].toLowerCase())
+  return { slot: named?.slot ?? null, category: named?.category ?? null, ...parseEntry(named ? match[2] : text) }
+}
+
+/** The slot a card takes when it is put in one of the three groups, keeping its time of day if it can. */
+export function slotInSection(section: Card['sectionGroup'], card: Pick<Card, 'sectionGroup' | 'timeSlot' | 'exactTime'>): Slot {
+  if (section === 'TRANSIT') return 'TRANSIT'
+  if (section === 'ACTION_NOTES') return 'ACTIONS'
+  return card.sectionGroup === section ? card.timeSlot : slotOf(placeIn('ANYTIME', card.exactTime))
+}
+
 /** Timed cards first, in time order, then the rest in their own order. For the cards of one slot. */
 export function sortCards<T extends Place & Pick<Card, 'exactTime' | 'order'>>(cards: T[]): T[] {
   /** Minutes into the day, with 01:00 in the night slot coming after 23:00. */

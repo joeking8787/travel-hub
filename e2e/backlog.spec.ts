@@ -13,9 +13,13 @@ const test = base.extend<{ page: Page }>({
     await page.getByRole('link', { name: 'Planner', exact: true }).click()
     await page.getByRole('button', { name: /^(Day 2:|Tue )/ }).locator('visible=true').click()
     await expect(page.getByText('Clockwork Museum')).toBeVisible()
+    if (page.viewportSize()!.width === 1000) await page.getByRole('button', { name: /^Backlog, / }).click()
     await use(page)
   },
 })
+
+// The stacked days with the tray open. matrix.spec.ts covers the table and its drawer.
+test.use({ viewport: { width: 1000, height: 2400 } })
 
 const backlog = (page: Page) => page.getByRole('region', { name: 'Backlog', exact: true })
 const slot = (page: Page, name: string) => page.getByRole('region', { name, exact: true })
@@ -135,7 +139,7 @@ test('drags between the Backlog, slots and days', async ({ page }) => {
   await expect(item(slot(page, 'Afternoon'), 'Clockwork Museum')).toHaveCount(0)
   await expect(page.getByText(/Moved to Wed .* • Afternoon$/)).toBeVisible()
 
-  await drag(page, title(slot(page, 'Morning'), 'Harbour Market'), input(page))
+  await drag(page, title(slot(page, 'Morning'), 'Harbour Market'), backlog(page).getByRole('button', { name: /^Backlog, / }))
   await expect(items(backlog(page)).first()).toHaveText(/Harbour Market/)
 
   // Somewhere that is not a place for cards, and where it already is.
@@ -164,7 +168,10 @@ test('dragging puts a card between others, in its slot or from elsewhere', async
     await page.mouse.move(start.x, start.y)
     await page.mouse.down()
     const box = (await item(morning, onto).boundingBox())!
-    await page.mouse.move(box.x + 60, edge === 'top' ? box.y + 5 : box.y + box.height - 5, { steps: 8 })
+    const y = edge === 'top' ? box.y + 5 : box.y + box.height - 5
+    await page.mouse.move(box.x + 60, y, { steps: 8 })
+    await expect(page.getByTestId('dragged')).toBeVisible()
+    await page.mouse.move(box.x + 62, y) // once the tray is out of the way
     await expect(item(morning, onto)).toHaveAttribute('data-insert', edge === 'top' ? 'before' : 'after')
     await page.mouse.up()
   }
@@ -248,6 +255,7 @@ test('a trip without dates has a Backlog, but nowhere to assign to yet', async (
   await page.goto(page.url().replace(/#.*/, '#/new'))
   await page.getByLabel('Title').fill('Someday')
   await page.getByRole('button', { name: 'Create trip' }).click()
+  await backlog(page).getByRole('button', { name: 'Add to Backlog' }).click()
   await input(page).fill('Lighthouse')
   await page.keyboard.press('Enter')
   await expect(item(backlog(page), 'Lighthouse')).toBeVisible()

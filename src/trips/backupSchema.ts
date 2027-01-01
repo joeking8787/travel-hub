@@ -84,7 +84,7 @@ export const parseBackupJson = object<BackupJson>({
     object<AttachmentEntry>({
       id, tripId: id, fileName: text, mimeType: fileType, caption: text, targetType: oneOf(TARGET_TYPES),
       dayId: nullable(id), cardId: nullable(id), stayId: nullable(id), researchNoteId: nullable(id),
-      createdAt: timestamp, file: id, thumbnailFile: nullable(id),
+      section: added(nullable(oneOf(SECTION_GROUPS)), null), createdAt: timestamp, file: id, thumbnailFile: nullable(id),
     }),
   ),
 })

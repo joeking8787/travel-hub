@@ -114,8 +114,9 @@ test('hovering a line promotes it to a day, and the badge follows the card', asy
 
   await goTo(page, 'Last tram')
   await toolbar(page).getByRole('button', { name: 'Open in Planner' }).click()
-  const card = page.getByRole('article', { name: /^Tue / }).getByRole('region', { name: 'Evening' }).getByRole('listitem')
-  await expect(card).toContainText('Last tram leaves at 23:40')
+  const card = page.getByRole('row', { name: /^Tue / }).getByRole('listitem').filter({ hasText: 'Last tram' })
+  await expect(card).toContainText('EveningLast tram leaves at 23:40')
+  await card.hover()
   await card.getByRole('button', { name: 'Return to Backlog' }).click()
   await page.getByRole('link', { name: 'Research', exact: true }).click()
   await expect(tram).toContainText('↗ Backlog')

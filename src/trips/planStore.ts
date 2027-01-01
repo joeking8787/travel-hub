@@ -1,7 +1,7 @@
 import type { EntityTable } from 'dexie'
 import { linksFor, targetOf, UNASSIGNED } from '../attachments/target'
 import { db } from '../db'
-import { parseEntry, placeIn, slotOf, sortCards, type Slot } from '../planner/slots'
+import { parseEntry, parsePlan, placeIn, slotOf, sortCards, type Slot } from '../planner/slots'
 import { addDays, checkTripDates, countDays, datesBetween, formatRange } from './dates'
 import type { Card, Day, Part, Stay, Trip, TripContents } from './model'
 import { readTrip } from './tripStore'
@@ -290,17 +290,21 @@ const CATEGORY: Partial<Record<Slot, Card['category']>> = { TRANSIT: 'TRANSIT', 
 /** Puts a card after every other one. */
 const nextOrder = (cards: Card[]) => Math.max(-1, ...cards.map((card) => card.order)) + 1
 
-/** A card made from what was typed, for the end of a slot. Without a day it goes to the backlog. */
+/**
+ * A card made from what was typed, for the end of a slot. Without a day it goes to the backlog.
+ * In `ANYTIME`, a time of day can be typed first, as in `Dinner: Sushi`.
+ */
 export function newCard({ trip, cards }: TripContents, dayId: string | null, slot: Slot, text: string): Card {
-  const { exactTime, title } = parseEntry(text)
+  const named = slot === 'ANYTIME' ? parsePlan(text) : { slot: null, category: null, ...parseEntry(text) }
+  const { exactTime, title } = named
   return {
     id: crypto.randomUUID(),
     tripId: trip.id,
     locationState: dayId ? 'SCHEDULED' : 'BACKLOG',
     dayId,
-    ...placeIn(slot, exactTime),
+    ...placeIn(named.slot ?? slot, exactTime),
     exactTime,
-    category: CATEGORY[slot] ?? 'ACTIVITY',
+    category: named.category ?? CATEGORY[slot] ?? 'ACTIVITY',
     title,
     subtitleOrNotes: '',
     bookingStatus: 'NONE',
@@ -310,9 +314,13 @@ export function newCard({ trip, cards }: TripContents, dayId: string | null, slo
 }
 
 /** Adds what was typed into a slot, and says which slot it went to. */
-export async function addCard(dayId: string, slot: Slot, text: string): Promise<Change & { slot: Slot }> {
-  const result = await changeRow('days', dayId, (writer, plan) => writer.add('cards', newCard(plan, dayId, slot, text)))
-  return { ...result, slot: slotOf(placeIn(slot, parseEntry(text).exactTime)) }
+export async function addCard(dayId: string, slot: Slot, text: string): Promise<Change & { slot: Slot; card: Card }> {
+  let card: Card | undefined
+  const result = await changeRow('days', dayId, (writer, plan) => {
+    card = newCard(plan, dayId, slot, text)
+    return writer.add('cards', card)
+  })
+  return { ...result, slot: slotOf(card!), card: card! }
 }
 
 /** Adds what was typed to the backlog. To-dos become day actions once they are given a day. */

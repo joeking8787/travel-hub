@@ -12,16 +12,19 @@ import { perform } from './perform'
 interface Props {
   stay: Stay
   attachments: Attachment[]
+  /** Where it was opened from. */
+  anchor?: DOMRect
   onClose: () => void
 }
 
-export function StayEditor({ stay, attachments, onClose }: Props) {
+export function StayEditor({ stay, attachments, anchor, onClose }: Props) {
   const target: Target = { type: 'STAY', id: stay.id }
   const save = (fields: Parameters<typeof updateItem<'stays'>>[2]) => perform(() => updateItem('stays', stay.id, fields))
   return (
     <Sheet
       title={stay.hotelName || 'New stay'}
       capture={targetKey(target)}
+      anchor={anchor}
       onClose={() => {
         onClose()
         // Runs after anything still being typed has been saved.

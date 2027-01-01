@@ -1,5 +1,5 @@
 import { useDndContext } from '@dnd-kit/core'
-import { ChevronDown, ChevronUp, Plus } from 'lucide-react'
+import { ChevronDown, ChevronUp, PanelRightClose, PanelRightOpen, Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { FILTER_CHIP } from '../components/buttons'
@@ -20,8 +20,37 @@ const FILTERS: { label: string; short?: string; fields: Partial<Pick<Card, 'cate
 ]
 const SWIPE = 30
 
+/** The closed drawer. Cards can still be dropped on it. */
+function Rail({ count, onOpen }: { count: number; onOpen: () => void }) {
+  const dropProps = useDropPlace({ type: 'BACKLOG' })
+  return (
+    <section aria-label="Backlog" {...dropProps} className="sticky top-[72px] shrink-0 self-start">
+      <button
+        type="button"
+        aria-label={`Open Backlog, ${count} ${count === 1 ? 'item' : 'items'}`}
+        aria-expanded={false}
+        title="Open Backlog"
+        onClick={onOpen}
+        className="flex w-11 cursor-pointer flex-col items-center gap-3 rounded-lg border border-line bg-drawer py-3 text-xs font-bold tracking-wider text-ink-2 uppercase hover:bg-hover"
+      >
+        <PanelRightOpen aria-hidden className="size-5 text-brand" />
+        <span className="[writing-mode:vertical-rl]">Backlog</span>
+        <span className="rounded-full bg-brand-soft px-2 py-0.5 text-brand tabular-nums">{count}</span>
+      </button>
+    </section>
+  )
+}
+
+interface Props {
+  plan: TripContents
+  selected: Day | undefined
+  /** Whether the drawer at the side is open. */
+  docked?: boolean
+  onDock?: (open: boolean) => void
+}
+
 /** Cards without a day: a drawer at the side of a wide screen, and a tray to pull up on a narrow one. */
-export function Backlog({ plan, selected }: { plan: TripContents; selected: Day | undefined }) {
+export function Backlog({ plan, selected, docked = true, onDock }: Props) {
   const { trip, days, cards, attachments } = plan
   const [open, setOpen] = useState(false)
   const [filter, setFilter] = useState(FILTERS[0])
@@ -37,6 +66,7 @@ export function Backlog({ plan, selected }: { plan: TripContents; selected: Day 
   const count = `${all.length} ${all.length === 1 ? 'item' : 'items'}`
   const Chevron = open ? ChevronDown : ChevronUp
 
+  if (!docked) return <Rail count={all.length} onOpen={() => onDock?.(true)} />
   return (
     <section
       aria-label="Backlog"
@@ -80,6 +110,18 @@ export function Backlog({ plan, selected }: { plan: TripContents; selected: Day 
         >
           <Plus aria-hidden className="size-5" />
         </button>
+        {onDock && (
+          <button
+            type="button"
+            aria-label="Close Backlog"
+            title="Close Backlog"
+            aria-expanded
+            onClick={() => onDock(false)}
+            className="hidden size-9 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-hover hover:text-ink lg:flex pointer-coarse:size-11"
+          >
+            <PanelRightClose aria-hidden className="size-5" />
+          </button>
+        )}
       </div>
       <div className={`min-h-0 flex-1 flex-col lg:flex ${open ? 'flex' : 'hidden'}`}>
         <div className="space-y-2 border-b border-line px-3 pb-2">

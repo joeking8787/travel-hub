@@ -99,6 +99,8 @@ export interface Attachment {
   cardId: string | null
   stayId: string | null
   researchNoteId: string | null
+  /** The planner column a day's screenshot was added in. `null` for the day itself and for everything else. */
+  section: Card['sectionGroup'] | null
   createdAt: number
 }
 

@@ -21,6 +21,7 @@ beforeEach(async () => {
 
 test.each<Target>([
   { type: 'DAY', id: 'demo-day-1' },
+  { type: 'DAY', id: 'demo-day-1', section: 'TRANSIT' },
   { type: 'CARD', id: 'demo-card-1' },
   { type: 'STAY', id: 'demo-stay-1' },
   { type: 'RESEARCH', id: 'demo-note-1' },

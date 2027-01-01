@@ -101,7 +101,7 @@ function repairLinks(contents: TripContents): TripContents {
         DAY: links.dayId, CARD: links.cardId, STAY: links.stayId, RESEARCH: links.researchNoteId, UNASSIGNED: null,
       }[attachment.targetType]
       if (target) return { ...attachment, ...links }
-      return { ...attachment, targetType: 'UNASSIGNED', dayId: null, cardId: null, stayId: null, researchNoteId: null }
+      return { ...attachment, targetType: 'UNASSIGNED', dayId: null, cardId: null, stayId: null, researchNoteId: null, section: null }
     }),
   }
 }
