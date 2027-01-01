@@ -4,6 +4,50 @@
 
 ## PART 4: VISUAL MOCKUPS (Generic Sample Labels)
 
+### 4.0 Landing page (`#/`, also behind the logo)
+No trips yet (PC and Android; on a phone everything stacks and `☀️ / 🌙` is in the corner of the first box):
+```text
++---------------------------------------------------------------------+
+|                           Where to next?                            |
+|      Plan your next journey, build itineraries, and save travel     |
+|                notes. Everything works offline.                     |
+|                     [ + Plan a new trip        ]                    |
+|                     [ Explore demo trip (5 days) ]                  |
+|                     [ Import backup (.zip or .json) ]               |
++---------------------------------------------------------------------+
+| GET STARTED WITH TEMPLATES                                          |
+| [ 5-day city break ]   [ Road trip route ]   [ Weekend getaway ]    |
++---------------------------------------------------------------------+
+| 🔒 Did you know? Your trips stay on this device, available          |
+|    completely offline.                                              |
++---------------------------------------------------------------------+
+```
+
+With trips (Desktop). On a phone the filters are a row that scrolls sideways under the search:
+```text
++---------------------------------------------------------------------------------------------------+
+| Welcome back                                                       [Import backup] [+ New Trip]   |
+| [🔍 Search your trips...                                          ] | SHOW TRIPS                  |
+|                                                                     | [All (4)*] [Upcoming (2)]   |
+| UPCOMING TRIPS                                                      | [Past (1)] [Drafts (1)]     |
+| +-----------------------------------------------------------------+ |                             |
+| | Sample Trip                                             [cover] | |                             |
+| | 11 Jan – 26 Jan 2027 • City A → City B • 16 days                | |                             |
+| | (In 31 days)                                                    | |                             |
+| |-----------------------------------------------------------------| |                             |
+| | (2 Stays) (4 Backlog) (3 Notes)                [View itinerary] | |                             |
+| +-----------------------------------------------------------------+ |                             |
+| DRAFTS                                                              |                             |
+| [ Someday · No dates yet       ]                                    |                             |
+| PAST TRIPS                                                          |                             |
+| [ Sample Weekend               ]  [ Sample Week                 ]   |                             |
+| [ Nov 2026 · 3 days            ]  [ Jun 2026 · 7 days           ]   |                             |
++---------------------------------------------------------------------------------------------------+
+```
+- A card opens the trip's own page (backups, delete); `View itinerary` opens it in `Planner`.
+- A trip under way comes first and shows `Day 3 of 5`. Upcoming trips are soonest first, past ones latest first, and drafts (trips without dates) newest edit first.
+- A template opens New Trip filled in, and adds its generic to-dos to the Backlog.
+
 ### 4.1 `Research` (Desktop)
 ```text
 +---------------------------------------------------------------------------------------------------+

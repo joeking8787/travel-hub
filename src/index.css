@@ -186,11 +186,18 @@
       background-size: 160px 160px;
       opacity: var(--grain-opacity);
     }
+    /* One more light, for the first thing on the landing page. */
+    .hero-glow {
+      background-image: radial-gradient(70% 90% at 50% 0%, var(--glow-1), transparent 70%);
+    }
   }
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
     body::before,
     body::after {
       display: none;
+    }
+    .hero-glow {
+      background-image: none;
     }
   }
 

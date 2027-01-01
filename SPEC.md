@@ -15,8 +15,8 @@ Build a 100% offline-capable, local-first Progressive Web App (PWA) for pre-trip
 Because the compiled site is hosted on a **public** GitHub Pages URL:
 1. **NEVER hardcode personal trip data** (real names, flights, hotels, dates, addresses, or personal screenshots) into the repository source code or default bundle.
 2. The public app must ship with:
-   - An empty/welcome state with **"Import Trip Bundle"** / **"Create New Trip"**, AND
-   - A generic, fictional **"Demo Trip (5-Day Sample)"** button for testing.
+   - An empty/welcome state with **"Plan a new trip"** / **"Import backup"** and starter templates that hold only generic to-dos, AND
+   - A generic, fictional **"Explore demo trip (5 days)"** button for testing.
 3. All real user data lives **in the browser's IndexedDB** on the user's PC/Android device and, only if they connect it, in the private app folder of their own Google Drive (§1.4).
 4. Add `*.private.json` and `*.tripbundle.zip` to `.gitignore` so personal exports placed in the local repo folder are never pushed to GitHub.
 

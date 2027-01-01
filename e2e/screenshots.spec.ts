@@ -266,7 +266,7 @@ test('shared files open the save window and leave the inbox only once saved', as
 
 test('pasting with no trip open says what to do', async ({ page }) => {
   await page.getByRole('button', { name: 'Delete trip' }).click()
-  await expect(page.getByRole('heading', { name: 'Plan a trip' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Where to next?' })).toBeVisible()
   await send(page, 'paste')
   await expect(page.getByText('Open a trip first')).toBeVisible()
 })

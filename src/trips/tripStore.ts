@@ -86,13 +86,17 @@ export async function restoreTrip(contents: TripContents): Promise<void> {
   })
 }
 
-/** Creates a trip with one empty day per date and returns its id. Dates must pass `checkTripDates`. */
+/**
+ * Creates a trip with one empty day per date, and a to-do in the backlog for each title in `backlog`.
+ * Returns its id. Dates must pass `checkTripDates`.
+ */
 export async function createTrip(input: {
   title: string
   startDate: string | null
   endDate: string | null
+  backlog?: readonly string[]
 }): Promise<string> {
-  const { title, startDate, endDate } = input
+  const { title, startDate, endDate, backlog = [] } = input
   const problem = checkTripDates(startDate, endDate)
   if (problem) throw new Error(problem)
   const tripId = crypto.randomUUID()
@@ -119,7 +123,21 @@ export async function createTrip(input: {
       order,
     })),
     stays: [],
-    cards: [],
+    cards: backlog.map((todo, order) => ({
+      id: crypto.randomUUID(),
+      tripId,
+      locationState: 'BACKLOG',
+      dayId: null,
+      sectionGroup: 'ACTION_NOTES',
+      timeSlot: 'ANYTIME',
+      exactTime: null,
+      category: 'TODO',
+      title: todo,
+      subtitleOrNotes: '',
+      bookingStatus: 'NONE',
+      isCompleted: false,
+      order,
+    })),
     researchNotes: [],
     attachments: [],
   })

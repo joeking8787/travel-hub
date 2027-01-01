@@ -48,6 +48,9 @@ export const formatDay = (date: string) => format(date, { weekday: 'short', day:
 /** `31 Dec` */
 export const formatShortDay = (date: string) => format(date, { day: 'numeric', month: 'short' })
 
+/** `Jan 2027` */
+export const formatMonth = (date: string) => format(date, { month: 'short', year: 'numeric' })
+
 /** `Thu 14 Jan`, or `Thu 14 Jan – Fri 15 Jan` for a day that lasts longer. */
 export const formatDaySpan = ({ date, endDate }: { date: string; endDate: string | null }) =>
   formatDay(date) + (endDate ? ` – ${formatDay(endDate)}` : '')

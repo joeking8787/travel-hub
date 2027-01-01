@@ -1,6 +1,6 @@
 # Trip file format for import
 
-`Import Trip Bundle` on the welcome page takes three kinds of file:
+`Import backup` on the first page takes three kinds of file:
 
 - **A full backup** (`.tripbundle.zip`) made by `Export`. It holds `trip.json` and the screenshots, and it is checked exactly, because only the app makes it.
 - **A text backup** (`.trip.json`) made by `Export`.

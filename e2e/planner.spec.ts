@@ -21,7 +21,7 @@ const openDemo = async (page: Page) => {
   await page.getByRole('link', { name: 'Planner', exact: true }).click()
 }
 const createTrip = async (page: Page, title: string, start = '', end = '') => {
-  await page.getByRole('button', { name: 'Create New Trip' }).click()
+  await page.getByRole('button', { name: 'Plan a new trip' }).click()
   await page.getByLabel('Title').fill(title)
   await page.getByLabel('Start date').fill(start)
   await page.getByLabel('End date').fill(end)

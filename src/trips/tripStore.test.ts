@@ -34,6 +34,16 @@ test('a trip can start without dates', async () => {
   expect((await readTrip(id))!.days).toEqual([])
 })
 
+test('a trip can start with to-dos in its backlog', async () => {
+  const id = await createTrip({ title: 'A', startDate: null, endDate: null, backlog: ['Book the car', 'Pack'] })
+  const { cards } = (await readTrip(id))!
+  expect(cards.map(({ title, order }) => [title, order])).toEqual([['Book the car', 0], ['Pack', 1]])
+  expect(cards[0]).toMatchObject({
+    locationState: 'BACKLOG', dayId: null, category: 'TODO', sectionGroup: 'ACTION_NOTES', timeSlot: 'ANYTIME', bookingStatus: 'NONE',
+    isCompleted: false,
+  })
+})
+
 test.each([
   [null, null, null],
   ['2027-01-01', '2027-01-01', null],

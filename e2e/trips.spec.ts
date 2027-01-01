@@ -38,7 +38,7 @@ const importFile = (page: Page, file: { name: string; mimeType: string; buffer: 
   page.getByLabel('Trip backup file').setInputFiles(file)
 
 test('creates a trip with dates and keeps it open after a reload', async ({ page }) => {
-  await page.getByRole('button', { name: 'Create New Trip' }).click()
+  await page.getByRole('button', { name: 'Plan a new trip' }).click()
   await page.getByRole('button', { name: 'Create trip' }).click()
   await expect(page.getByRole('alert')).toContainText('title')
   await page.getByLabel('Title').fill('Island week')
@@ -99,7 +99,7 @@ test('importing a trip that is already here asks what to do', async ({ page }) =
   await page.reload()
   await expectImages(page, 3)
   await goHome(page)
-  await expect(page.getByRole('list', { name: 'Your trips' }).getByRole('listitem')).toHaveCount(2)
+  await expect(page.getByRole('button', { name: /^View itinerary/ })).toHaveCount(2)
 })
 
 test('explains a file that is not a backup', async ({ page }) => {
@@ -110,9 +110,9 @@ test('explains a file that is not a backup', async ({ page }) => {
 test('deletes at once and can undo, images included', async ({ page }) => {
   await openDemo(page)
   await page.getByRole('button', { name: 'Delete trip' }).click()
-  await expect(page.getByRole('heading', { name: 'Plan a trip' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Where to next?' })).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
-  await page.getByRole('list', { name: 'Your trips' }).getByRole('button').click()
+  await page.getByRole('button', { name: 'Demo Trip', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Demo Trip' })).toBeVisible()
   await page.reload()
   await expectImages(page, 3)
@@ -121,7 +121,7 @@ test('deletes at once and can undo, images included', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Undo' })).toBeHidden({ timeout: 7000 })
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Plan a trip' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Where to next?' })).toBeVisible()
 })
 
 test.describe('on a phone', () => {
@@ -136,7 +136,11 @@ test.describe('on a phone', () => {
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
     }
-    await page.getByRole('button', { name: 'Create New Trip' }).tap()
+    await openDemo(page)
+    await check()
+    await goHome(page)
+    await page.getByRole('button', { name: 'New Trip' }).tap()
+    await expect(page.getByRole('heading', { name: 'New trip' })).toBeVisible()
     await check()
     await page.getByLabel('Title').fill('Averylongtitle'.repeat(8))
     await page.getByRole('button', { name: 'Create trip' }).tap()
@@ -152,8 +156,7 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('dialog')).toBeVisible()
     await check()
     await page.keyboard.press('Escape')
-    await openDemo(page)
-    await check()
+    await page.getByRole('button', { name: /^Averylongtitle/ }).tap()
     await page.getByRole('button', { name: 'Delete trip' }).tap()
     await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
     await check()
