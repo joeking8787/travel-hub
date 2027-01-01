@@ -53,9 +53,9 @@ export function describeTarget(target: Target, trip: Pick<TripContents, 'days' |
       return card ? `${dayLabel(card.dayId) ?? 'Backlog'} • ${card.title}` : 'a card'
     }
     case 'STAY':
-      return trip.stays.find((s) => s.id === target.id)?.hotelName ?? 'a stay'
+      return trip.stays.find((s) => s.id === target.id)?.hotelName || 'Unnamed stay'
     case 'RESEARCH':
-      return trip.researchNotes.find((n) => n.id === target.id)?.title ?? 'a note'
+      return trip.researchNotes.find((n) => n.id === target.id)?.title || 'Untitled note'
     case 'UNASSIGNED':
       return 'Unassigned'
   }

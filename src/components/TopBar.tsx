@@ -7,6 +7,7 @@ import { getOpenTrip } from '../trips/tripStore'
 import { requestPrint } from '../print/request'
 import { NAV_ITEMS } from './navigation'
 import { OfflineBadge } from './OfflineBadge'
+import { ThemeToggle } from './ThemeToggle'
 
 export function TopBar({ route }: { route: Route }) {
   const sharedCount = useLiveQuery(() => db.sharedInbox.count(), [], 0)
@@ -72,6 +73,10 @@ export function TopBar({ route }: { route: Route }) {
               {sharedCount}
             </a>
           )}
+          {/* A phone's bar has no room for it, so there it is on the list of trips. */}
+          <span className="hidden md:block">
+            <ThemeToggle />
+          </span>
           <OfflineBadge />
         </div>
       </div>

@@ -201,7 +201,7 @@ export function AssignDialog({ request }: { request: AssignRequest }) {
       ref={dialog}
       aria-labelledby="assign-title"
       onClose={closeAssign}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100vw-2rem))] overflow-y-auto rounded-lg border border-line bg-surface p-5 text-ink shadow-lg backdrop:bg-ink/50"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100vw-2rem))] overflow-y-auto rounded-lg border border-line bg-surface p-5 text-ink shadow-lg backdrop:bg-overlay/60"
     >
       <h2 id="assign-title" className="text-[18px] font-semibold">
         {titleFor(request)}

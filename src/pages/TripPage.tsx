@@ -1,4 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { noteTitle } from '../research/notes'
+import { noteHash } from '../research/place'
 import { Download, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { DANGER_BUTTON, SECONDARY_BUTTON } from '../components/buttons'
@@ -234,8 +236,13 @@ export function TripPage() {
               return (
                 <li key={note.id} data-capture={targetKey(target)}>
                   <div className="flex items-center gap-2">
-                    <span className="min-w-0 flex-1 wrap-anywhere">{note.title}</span>
-                    <CaptureButton target={target} label={`Add screenshot to ${note.title}`} />
+                    <a
+                      href={noteHash(note.id)}
+                      className="flex min-h-11 min-w-0 flex-1 items-center font-medium text-brand wrap-anywhere hover:text-brand-hover"
+                    >
+                      {noteTitle(note)}
+                    </a>
+                    <CaptureButton target={target} label={`Add screenshot to ${noteTitle(note)}`} />
                   </div>
                   <AttachmentStrip attachments={attachedTo(attachments, target)} />
                 </li>

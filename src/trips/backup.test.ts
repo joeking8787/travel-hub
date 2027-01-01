@@ -155,3 +155,16 @@ test.each<[string, string, (json: any) => void]>([
 ])('refuses %s', async (_, message, change) => {
   await refused(await tampered('FULL', change), message)
 })
+
+test('promoted lines follow their cards into a copy, and older backups have none', async () => {
+  await importBackup(await readBackup(await exportTrip(demo, 'TEXT')), 'NEW')
+  const copy = (await db.trips.toArray()).find((trip) => trip.id !== demo)!
+  const { researchNotes, cards } = (await readTrip(copy.id))!
+  const [{ line, cardId }] = researchNotes[0].promotions
+  expect(line).toBe(3)
+  expect(cardId).not.toMatch(/^demo/)
+  expect(cards.find((card) => card.id === cardId)!.title).toBe('Arrange luggage forwarding')
+
+  const old = await readBackup(await tampered('TEXT', (json) => json.researchNotes.forEach((note: any) => delete note.promotions)))
+  expect(old.contents.researchNotes.map((note) => note.promotions)).toEqual([[], []])
+})

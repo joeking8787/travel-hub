@@ -41,3 +41,8 @@ db.version(2).stores({
   attachments: 'id, tripId',
   settings: 'key',
 })
+
+// Research notes gained `promotions`.
+db.version(3)
+  .stores({})
+  .upgrade((upgrade) => upgrade.table<ResearchNote>('researchNotes').toCollection().modify({ promotions: [] }))

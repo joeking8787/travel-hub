@@ -4,7 +4,7 @@
 
 ## PART 5: UI STYLING & COLOR PALETTE GUIDE
 
-### 5.1 Light Mode Palette (Default — Daylight & Print Friendly, WCAG AA+)
+### 5.1 Light Mode Palette (Daylight & Print Friendly, WCAG AA+)
 - **Neutral Surfaces & Ink:**
   - App Backdrop: `#F4F6F9` • Card/Paper Surface: `#FFFFFF` • Subtle Drawer/Sidebar: `#F8FAFC` • Hover: `#F1F5F9`
   - Default Border: `#E2E8F0` • Strong/Input Border: `#CBD5E1`
@@ -22,7 +22,8 @@
   - **To-Do (`TODO`):** Accent `#475569` | Bg `#F8FAFC` | Text `#334155` | Border `#CBD5E1`
 - **Calendar Stay Ribbons (Rotate per Stay):**
   1. `#E0F2FE` / `#075985` • 2. `#EDE9FE` / `#5B21B6` • 3. `#CCFBF1` / `#115E59` • 4. `#FEF3C7` / `#92400E` • 5. `#FCE7F3` / `#9D174D`
-- **Optional Dark Mode:** Toggle `☀️ / 🌙` (`#0B1120` bg, `#111827` surface, `#F1F5F9` ink); `@media print` ALWAYS forces Light Mode paper output.
+- **Dark Mode (Default):** `#0B1120` bg, `#111827` surface, `#F1F5F9` ink; the other dark tokens are in `src/index.css`. Toggle `☀️ / 🌙` in the top bar (PC) or on the list of trips (Android), remembered per device. `@media print` ALWAYS forces Light Mode paper output.
+- **Fixed Overlay Colors:** Toasts, the lightbox and window backdrops use the `overlay` tokens, which are dark in both modes.
 
 ### 5.2 Typography, Radius & Touch Ergonomics
 - **Font Stack:** `system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif` + `font-variant-numeric: tabular-nums` on all times and dates.

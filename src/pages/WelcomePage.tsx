@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronRight, FolderInput, Plus, Sparkles } from 'lucide-react'
 import { useRef, useState, type ChangeEvent } from 'react'
 import { ErrorMessage } from '../components/ErrorMessage'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { ImportDialog } from '../components/ImportDialog'
 import { showToast } from '../components/Toast'
 import { db } from '../db'
@@ -78,7 +79,12 @@ export function WelcomePage() {
   if (!trips) return null
   return (
     <div className="mx-auto max-w-xl py-6 md:py-14">
-      <h1 className="text-[22px] font-bold">{trips.length > 0 ? 'Your trips' : 'Plan a trip, online or off'}</h1>
+      <div className="flex items-start justify-between gap-2">
+        <h1 className="text-[22px] font-bold">{trips.length > 0 ? 'Your trips' : 'Plan a trip, online or off'}</h1>
+        <span className="md:hidden">
+          <ThemeToggle />
+        </span>
+      </div>
       <p className="mt-2 text-ink-2">
         Your trips and screenshots stay in this browser, on this device. Nothing is uploaded.
       </p>

@@ -4,7 +4,7 @@ import { FIT, maxScale, pan, zoomAt, type Bounds, type View } from './zoom'
 
 const STEP = 1.5
 const ROUND_BUTTON =
-  'flex size-11 cursor-pointer items-center justify-center rounded-full bg-ink/80 text-surface hover:bg-ink disabled:cursor-default disabled:opacity-40'
+  'flex size-11 cursor-pointer items-center justify-center rounded-full bg-overlay/80 text-on-overlay hover:bg-overlay disabled:cursor-default disabled:opacity-40'
 
 /** One image that can be zoomed (wheel, pinch, double-tap, keys or buttons) and dragged. */
 export function ZoomStage({ url, alt, onError }: { url: string; alt: string; onError: () => void }) {

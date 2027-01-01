@@ -79,6 +79,8 @@ export interface ResearchNote {
   linkedDayId: string | null
   tags: string[]
   content: string
+  /** The cards made from lines of the content. `line` counts from 0. A card may be gone since. */
+  promotions: { line: number; cardId: string }[]
   isPinned: boolean
   updatedAt: number
   order: number
