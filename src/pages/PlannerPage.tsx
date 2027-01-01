@@ -3,8 +3,10 @@ import { Menu } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { defaultDay } from '../attachments/target'
 import { Sheet } from '../components/Sheet'
+import { Backlog } from '../planner/Backlog'
 import { DayNavigator } from '../planner/DayNavigator'
 import { dayElementId, DayView } from '../planner/DayView'
+import { CardDragArea, useDropPlace } from '../planner/drag'
 import { perform } from '../planner/perform'
 import { StayEditor } from '../planner/StayEditor'
 import { chooseDay, passDay, showAll, useView } from '../planner/view'
@@ -13,6 +15,22 @@ import type { Day, TripContents } from '../trips/model'
 import { addStay } from '../trips/planStore'
 import { getOpenTrip, readTrip } from '../trips/tripStore'
 import { EmptyPage } from './EmptyPage'
+
+function DayPill({ day, number, selected }: { day: Day; number: number; selected: boolean }) {
+  const dropProps = useDropPlace({ type: 'DAY', dayId: day.id })
+  return (
+    <button
+      type="button"
+      {...dropProps}
+      aria-label={`Day ${number}: ${formatDay(day.date)}`}
+      aria-current={selected ? 'date' : undefined}
+      onClick={() => chooseDay(day.id)}
+      className="h-11 min-w-11 shrink-0 rounded-full border border-line px-3 text-[13px] font-semibold whitespace-nowrap text-ink-2 tabular-nums aria-[current=date]:border-brand aria-[current=date]:bg-brand aria-[current=date]:text-surface"
+    >
+      {formatDay(day.date).split(' ').slice(0, 2).join(' ')}
+    </button>
+  )
+}
 
 function DayPills({ days, selected }: { days: Day[]; selected: Day | undefined }) {
   const strip = useRef<HTMLDivElement>(null)
@@ -23,16 +41,7 @@ function DayPills({ days, selected }: { days: Day[]; selected: Day | undefined }
   return (
     <div ref={strip} className="relative flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none] md:hidden">
       {days.map((day, index) => (
-        <button
-          key={day.id}
-          type="button"
-          aria-label={`Day ${index + 1}: ${formatDay(day.date)}`}
-          aria-current={day === selected ? 'date' : undefined}
-          onClick={() => chooseDay(day.id)}
-          className="h-11 min-w-11 shrink-0 rounded-full border border-line px-3 text-[13px] font-semibold whitespace-nowrap text-ink-2 tabular-nums aria-[current=date]:border-brand aria-[current=date]:bg-brand aria-[current=date]:text-surface"
-        >
-          {formatDay(day.date).split(' ').slice(0, 2).join(' ')}
-        </button>
+        <DayPill key={day.id} day={day} number={index + 1} selected={day === selected} />
       ))}
     </div>
   )
@@ -98,7 +107,7 @@ function Planner({ plan }: { plan: TripContents }) {
     })
 
   return (
-    <div className={`mx-auto flex max-w-6xl md:flex-row md:gap-6 md:py-4 ${days.length > 0 ? '' : 'flex-col'}`}>
+    <div className={`mx-auto flex max-w-7xl pb-14 md:flex-row md:gap-6 md:pt-4 lg:pb-4 ${days.length > 0 ? '' : 'flex-col'}`}>
       <h1 className="sr-only">Planner</h1>
       <aside
         className={`w-full shrink-0 md:sticky md:top-[72px] md:block md:max-h-[calc(100dvh-88px)] md:w-60 md:self-start md:overflow-y-auto md:rounded-lg md:border md:border-line md:bg-surface md:p-2 ${
@@ -108,7 +117,7 @@ function Planner({ plan }: { plan: TripContents }) {
         <DayNavigator plan={plan} selected={selected} />
       </aside>
       {days.length === 0 ? (
-        <p className="text-ink-2 md:py-4">Choose a start date to begin.</p>
+        <p className="flex-1 text-ink-2 md:py-4">Choose a start date to begin.</p>
       ) : (
         <div className="min-w-0 flex-1">
           <div className="sticky top-[calc(56px+env(safe-area-inset-top))] z-5 -mx-4 flex h-13 items-center gap-2 bg-backdrop px-4 md:mx-0 md:px-0">
@@ -142,6 +151,7 @@ function Planner({ plan }: { plan: TripContents }) {
           </div>
         </div>
       )}
+      <Backlog plan={plan} selected={selected} />
       {choosing && (
         <Sheet title="Trip and days" onClose={() => setChoosing(false)}>
           <DayNavigator plan={plan} selected={selected} onChoose={() => setChoosing(false)} />
@@ -159,5 +169,9 @@ export function PlannerPage() {
   })
   if (plan === undefined) return null
   if (plan === null) return <EmptyPage title="Planner" description="Build and edit your whole itinerary, day by day." />
-  return <Planner key={plan.trip.id} plan={plan} />
+  return (
+    <CardDragArea key={plan.trip.id} days={plan.days}>
+      <Planner plan={plan} />
+    </CardDragArea>
+  )
 }

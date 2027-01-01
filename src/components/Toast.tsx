@@ -60,7 +60,7 @@ export function ToastArea({ atTop = false }: { atTop?: boolean }) {
       className={`pointer-events-none fixed inset-x-4 z-20 flex justify-center ${
         atTop
           ? 'top-[calc(64px+env(safe-area-inset-top))]'
-          : 'bottom-[calc(72px+env(safe-area-inset-bottom))] md:bottom-6'
+          : 'bottom-[calc(72px+var(--tray,0px)+env(safe-area-inset-bottom))] md:bottom-[calc(24px+var(--tray,0px))]'
       }`}
     >
       {toast && (

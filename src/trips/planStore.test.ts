@@ -6,7 +6,8 @@ import { addDays } from './dates'
 import { addDemoTrip } from './demoTrip'
 import type { TripContents } from './model'
 import {
-  addCard, addDay, addPart, addStay, changeEnd, changeStart, discardEmptyStay, moveCard, PlanError, removeCard, removeDay, removePart, removeStay,
+  addCard, addDay, addPart, addStay, addToBacklog, changeEnd, changeStart, discardEmptyStay, moveCard, PlanError, removeCard, removeDay, removePart, removeStay,
+  returnToBacklog,
   updateItem, updateTrip,
 } from './planStore'
 import { createTrip, deleteTrip, readTrip } from './tripStore'
@@ -260,4 +261,71 @@ test('only a stay with nothing filled in is discarded', async () => {
   })
   for (const stay of [empty, noted, pictured]) await discardEmptyStay(stay.id)
   expect((await read(id)).stays.map((s) => s.id).sort()).toEqual([noted.id, pictured.id].sort())
+})
+
+const demoCard = async (title: string) => (await read('demo-trip')).cards.find((c) => c.title === title)!
+
+test('backlog items are added without a day and take the given category', async () => {
+  const id = await week()
+  await addToBacklog(id, '14:00 Museum')
+  await addToBacklog(id, 'Ramen', { category: 'FOOD' })
+  const { cards } = await read(id)
+  expect(cards.map((c) => [c.title, c.locationState, c.dayId, c.timeSlot, c.exactTime, c.category])).toEqual([
+    ['Museum', 'BACKLOG', null, 'AFTERNOON', '14:00', 'ACTIVITY'],
+    ['Ramen', 'BACKLOG', null, 'ANYTIME', null, 'FOOD'],
+  ])
+  expect(cards[1].order).toBeGreaterThan(cards[0].order)
+})
+
+test('assigning a backlog item schedules it after the cards already there', async () => {
+  await addDemoTrip()
+  const { id } = await demoCard('Salt bread bakery')
+  await moveCard(id, 'MORNING', 'demo-day-2')
+  await addCard('demo-day-2', 'MORNING', 'Later')
+  const bakery = await demoCard('Salt bread bakery')
+  expect(bakery).toMatchObject({ locationState: 'SCHEDULED', dayId: 'demo-day-2', sectionGroup: 'PLANS_BOOKINGS', timeSlot: 'MORNING' })
+  expect(bakery.order).toBeGreaterThan((await demoCard('Harbour Market')).order)
+  expect(bakery.order).toBeLessThan((await demoCard('Later')).order)
+})
+
+test('moving to another day without choosing a slot keeps the slot and time', async () => {
+  await addDemoTrip()
+  const { id } = await demoCard('Clockwork Museum')
+  const { droppedTime } = await moveCard(id, null, 'demo-day-3')
+  expect(droppedTime).toBeNull()
+  expect(await demoCard('Clockwork Museum')).toMatchObject({ dayId: 'demo-day-3', timeSlot: 'AFTERNOON', exactTime: '14:00' })
+})
+
+test('a card cannot be moved to a day that is gone', async () => {
+  await addDemoTrip()
+  const { id, dayId } = await demoCard('Clockwork Museum')
+  await expect(moveCard(id, null, 'nowhere')).rejects.toThrow()
+  expect((await demoCard('Clockwork Museum')).dayId).toBe(dayId)
+})
+
+test('a card returned to the backlog keeps its details and screenshots', async () => {
+  const id = await addDemoTrip()
+  const before = await demoCard('Clockwork Museum')
+  await returnToBacklog(before.id)
+  const after = await demoCard('Clockwork Museum')
+  expect(after).toEqual({ ...before, dayId: null, locationState: 'BACKLOG', order: expect.any(Number) })
+  expect(after.order).toBeGreaterThan((await demoCard('Download offline maps')).order)
+  expect((await read(id)).attachments.find((a) => a.cardId === before.id)).toBeDefined()
+})
+
+test('backlog moves can be undone exactly', async () => {
+  const id = await addDemoTrip()
+  const bakery = (await demoCard('Salt bread bakery')).id
+  await undoable(() => addToBacklog(id, 'Tea'))
+  await undoable(() => moveCard(bakery, 'TRANSIT', 'demo-day-4'))
+  await undoable(() => returnToBacklog('demo-card-5'))
+})
+
+test('undoing a return keeps the card in the backlog if its day has gone', async () => {
+  await addDemoTrip()
+  const { id } = await demoCard('Flight ZZ 102 home')
+  const { undo } = await returnToBacklog(id)
+  await removeDay('demo-day-5')
+  await undo()
+  expect(await demoCard('Flight ZZ 102 home')).toMatchObject({ dayId: null, locationState: 'BACKLOG' })
 })

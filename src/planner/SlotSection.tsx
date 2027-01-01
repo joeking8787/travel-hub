@@ -1,67 +1,28 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
-import { useDraft } from '../components/useDraft'
-import type { Attachment, Card } from '../trips/model'
+import type { Attachment, Card, Day } from '../trips/model'
 import { addCard } from '../trips/planStore'
 import { CardRow } from './CardRow'
+import { useDropPlace } from './drag'
 import { perform } from './perform'
+import { QuickAdd } from './QuickAdd'
 import { slotLabel, sortCards, type Slot } from './slots'
 
 interface Props {
-  dayId: string
+  day: Day
+  days: Day[]
   slot: Slot
   hint: string
   cards: Card[]
   attachments: Attachment[]
 }
 
-/** Adds one item after another: Enter saves and stays in the field. */
-function QuickAdd({ dayId, slot, hint, onClose }: Pick<Props, 'dayId' | 'slot' | 'hint'> & { onClose: () => void }) {
-  const draft = useDraft('', async (text) => {
-    const saved = await perform(
-      () => addCard(dayId, slot, text),
-      (added) => (added.slot === slot ? null : `Added to ${slotLabel(added.slot)}`),
-    )
-    if (!saved) draft.change(text)
-    return saved
-  })
-  const add = () => {
-    void draft.commit()
-    draft.clear()
-  }
-  return (
-    <form
-      className="mt-1"
-      onSubmit={(event) => {
-        event.preventDefault()
-        add()
-      }}
-    >
-      <input
-        autoFocus
-        autoComplete="off"
-        enterKeyHint="enter"
-        aria-label={`New in ${slotLabel(slot)}`}
-        placeholder={`${hint}, then Enter`}
-        value={draft.value}
-        onChange={(event) => draft.change(event.target.value)}
-        onBlur={add}
-        onKeyDown={(event) => {
-          if (event.key !== 'Escape' || event.nativeEvent.isComposing) return
-          draft.clear()
-          onClose()
-        }}
-        className="h-11 w-full rounded-md border border-line-strong bg-surface px-3 md:h-9"
-      />
-    </form>
-  )
-}
-
-export function SlotSection({ dayId, slot, hint, cards, attachments }: Props) {
+export function SlotSection({ day, days, slot, hint, cards, attachments }: Props) {
   const [adding, setAdding] = useState(false)
   const label = slotLabel(slot)
+  const dropProps = useDropPlace({ type: 'DAY', dayId: day.id, slot })
   return (
-    <section aria-label={label}>
+    <section aria-label={label} {...dropProps}>
       <button
         type="button"
         aria-label={`Add to ${label}`}
@@ -76,11 +37,26 @@ export function SlotSection({ dayId, slot, hint, cards, attachments }: Props) {
       {cards.length > 0 && (
         <ul className="mt-1 space-y-1.5">
           {sortCards(cards).map((card) => (
-            <CardRow key={card.id} card={card} attachments={attachments} />
+            <CardRow key={card.id} card={card} days={days} attachments={attachments} />
           ))}
         </ul>
       )}
-      {adding && <QuickAdd dayId={dayId} slot={slot} hint={hint} onClose={() => setAdding(false)} />}
+      {adding && (
+        <div className="mt-1">
+          <QuickAdd
+            autoFocus
+            label={label}
+            hint={hint}
+            onAdd={(text) =>
+              perform(
+                () => addCard(day.id, slot, text),
+                (added) => (added.slot === slot ? null : `Added to ${slotLabel(added.slot)}`),
+              )
+            }
+            onEscape={() => setAdding(false)}
+          />
+        </div>
+      )}
     </section>
   )
 }

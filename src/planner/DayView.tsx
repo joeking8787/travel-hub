@@ -107,7 +107,7 @@ export function DayView({ day, plan, onOpenStay, onAddStay }: Props) {
         {SLOTS.map(({ id, hint }) => {
           const inSlot = mine.filter((card) => slotOf(card) === id)
           if (id === 'ANYTIME' && inSlot.length === 0) return null
-          return <SlotSection key={id} dayId={day.id} slot={id} hint={hint} cards={inSlot} attachments={attachments} />
+          return <SlotSection key={id} day={day} days={days} slot={id} hint={hint} cards={inSlot} attachments={attachments} />
         })}
       </div>
     </article>

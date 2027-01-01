@@ -287,28 +287,39 @@ export const removePart = (id: string) =>
 
 const CATEGORY: Partial<Record<Slot, Card['category']>> = { TRANSIT: 'TRANSIT', ACTIONS: 'TODO' }
 
+/** Puts a card after every other one. */
+const nextOrder = (cards: Card[]) => Math.max(-1, ...cards.map((card) => card.order)) + 1
+
+/** A card made from what was typed, for the end of a slot. Without a day it goes to the backlog. */
+function newCard({ trip, cards }: TripContents, dayId: string | null, slot: Slot, text: string): Card {
+  const { exactTime, title } = parseEntry(text)
+  return {
+    id: crypto.randomUUID(),
+    tripId: trip.id,
+    locationState: dayId ? 'SCHEDULED' : 'BACKLOG',
+    dayId,
+    ...placeIn(slot, exactTime),
+    exactTime,
+    category: CATEGORY[slot] ?? 'ACTIVITY',
+    title,
+    subtitleOrNotes: '',
+    bookingStatus: 'NONE',
+    isCompleted: false,
+    order: nextOrder(cards),
+  }
+}
+
 /** Adds what was typed into a slot, and says which slot it went to. */
 export async function addCard(dayId: string, slot: Slot, text: string): Promise<Change & { slot: Slot }> {
-  const { exactTime, title } = parseEntry(text)
-  const place = placeIn(slot, exactTime)
-  const result = await changeRow('days', dayId, (writer, { trip, cards }) =>
-    writer.add('cards', {
-      id: crypto.randomUUID(),
-      tripId: trip.id,
-      locationState: 'SCHEDULED',
-      dayId,
-      ...place,
-      exactTime,
-      category: CATEGORY[slot] ?? 'ACTIVITY',
-      title,
-      subtitleOrNotes: '',
-      bookingStatus: 'NONE',
-      isCompleted: false,
-      order: Math.max(-1, ...cards.map((card) => card.order)) + 1,
-    }),
-  )
-  return { ...result, slot: slotOf(place) }
+  const result = await changeRow('days', dayId, (writer, plan) => writer.add('cards', newCard(plan, dayId, slot, text)))
+  return { ...result, slot: slotOf(placeIn(slot, parseEntry(text).exactTime)) }
 }
+
+/** Adds what was typed to the backlog. To-dos become day actions once they are given a day. */
+export const addToBacklog = (tripId: string, text: string, fields: Partial<Pick<Card, 'category' | 'bookingStatus'>> = {}) =>
+  change(tripId, (writer, plan) =>
+    writer.add('cards', { ...newCard(plan, null, fields.category === 'TODO' ? 'ACTIONS' : 'ANYTIME', text), ...fields }),
+  )
 
 export const removeCard = (id: string) => changeRow('cards', id, (writer, _plan, card) => writer.remove('cards', card))
 
@@ -335,16 +346,37 @@ export const discardEmptyStay = (id: string) =>
     if (!used) await writer.remove('stays', stay)
   })
 
-/** Moves a card to another slot of its day. A time that belongs to a different slot is dropped. */
-export async function moveCard(id: string, slot: Slot): Promise<Change & { droppedTime: string | null }> {
+/**
+ * Moves a card to a slot, and to another day if one is given. A time that belongs to a different slot is dropped.
+ * Without a slot, the card keeps its own and its time.
+ */
+export async function moveCard(
+  id: string,
+  slot: Slot | null,
+  dayId?: string,
+): Promise<Change & { slot: Slot; droppedTime: string | null }> {
+  let movedTo = slot
   let droppedTime: string | null = null
-  const result = await changeRow('cards', id, async (writer, _plan, card) => {
-    let place = placeIn(slot, card.exactTime)
-    if (slotOf(place) !== slot) {
+  const result = await changeRow('cards', id, async (writer, { days, cards }, card) => {
+    if (dayId && !days.some((day) => day.id === dayId)) throw new Error(`No day ${dayId}`)
+    let place = placeIn(slot ?? slotOf(card), card.exactTime)
+    if (slot && slotOf(place) !== slot) {
       droppedTime = card.exactTime
       place = placeIn(slot, null)
     }
-    await writer.update('cards', card, { ...place, exactTime: droppedTime ? null : card.exactTime })
+    movedTo = slotOf(place)
+    await writer.update('cards', card, {
+      ...place,
+      ...(dayId && { dayId, locationState: 'SCHEDULED' }),
+      exactTime: droppedTime ? null : card.exactTime,
+      order: nextOrder(cards),
+    })
   })
-  return { ...result, droppedTime }
+  return { ...result, slot: movedTo!, droppedTime }
 }
+
+/** Takes a card off its day. It keeps everything else. */
+export const returnToBacklog = (id: string) =>
+  changeRow('cards', id, (writer, { cards }, card) =>
+    writer.update('cards', card, { dayId: null, locationState: 'BACKLOG', order: nextOrder(cards) }),
+  )

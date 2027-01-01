@@ -6,6 +6,7 @@
 
   --color-backdrop: #f4f6f9;
   --color-surface: #ffffff;
+  --color-drawer: #f8fafc;
   --color-hover: #f1f5f9;
   --color-line: #e2e8f0;
   --color-line-strong: #cbd5e1;
@@ -43,6 +44,13 @@
   body {
     @apply bg-backdrop text-ink;
     font-size: 15px;
+  }
+
+  /* Keeps messages clear of the closed Backlog tray. */
+  @media (width < 64rem) {
+    html:has([data-tray]) {
+      --tray: 49px;
+    }
   }
 
   [data-drop-over] {

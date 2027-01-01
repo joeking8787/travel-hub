@@ -3,9 +3,10 @@ import { useState } from 'react'
 import { PickerField } from '../components/fields'
 import { InlineText } from '../components/InlineText'
 import { formatDay } from '../trips/dates'
-import type { Day, Part, TripContents } from '../trips/model'
+import type { Card, Day, Part, TripContents } from '../trips/model'
 import { addDay, addPart, changeEnd, changeStart, removePart, updateItem, updateTrip } from '../trips/planStore'
 import { readTrip } from '../trips/tripStore'
+import { useDropPlace } from './drag'
 import { backlogNote, perform } from './perform'
 import { chooseDay } from './view'
 
@@ -49,6 +50,29 @@ function PartHeading({ part, isNew }: { part: Part; isNew: boolean }) {
         <Trash2 aria-hidden className="size-4" />
       </button>
     </div>
+  )
+}
+
+function DayButton({ day, cards, selected, onChoose }: { day: Day; cards: Card[]; selected: boolean; onChoose?: () => void }) {
+  const dropProps = useDropPlace({ type: 'DAY', dayId: day.id })
+  const unbooked = cards.filter((card) => card.bookingStatus === 'NOT_BOOKED').length
+  return (
+    <button
+      type="button"
+      {...dropProps}
+      aria-label={`${formatDay(day.date)}, ${cards.length} ${cards.length === 1 ? 'item' : 'items'}${unbooked ? `, ${unbooked} not booked` : ''}`}
+      aria-current={selected ? 'date' : undefined}
+      onClick={() => {
+        chooseDay(day.id)
+        onChoose?.()
+      }}
+      className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-left tabular-nums hover:bg-hover aria-[current=date]:bg-brand-soft aria-[current=date]:font-semibold aria-[current=date]:text-brand md:min-h-8"
+    >
+      <span className="shrink-0">{formatDay(day.date)}</span>
+      <span className="min-w-0 flex-1 truncate text-[13px] font-normal text-muted">{day.routeLabel}</span>
+      {unbooked > 0 && <span aria-hidden title="Not booked" className="size-2 shrink-0 rounded-full bg-alert" />}
+      <span className="text-[13px] font-normal text-muted">{cards.length || ''}</span>
+    </button>
   )
 }
 
@@ -105,26 +129,15 @@ export function DayNavigator({ plan, selected, onChoose }: Props) {
           <ol>
             {days.map((day, index) => {
               const part = parts.find((candidate) => candidate.id === day.partId)
-              const mine = cards.filter((card) => card.dayId === day.id)
-              const unbooked = mine.filter((card) => card.bookingStatus === 'NOT_BOOKED').length
               return (
                 <li key={day.id}>
                   {part && part.id !== days[index - 1]?.partId && heading(part)}
-                  <button
-                    type="button"
-                    aria-label={`${formatDay(day.date)}, ${mine.length} ${mine.length === 1 ? 'item' : 'items'}${unbooked ? `, ${unbooked} not booked` : ''}`}
-                    aria-current={day === selected ? 'date' : undefined}
-                    onClick={() => {
-                      chooseDay(day.id)
-                      onChoose?.()
-                    }}
-                    className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-left tabular-nums hover:bg-hover aria-[current=date]:bg-brand-soft aria-[current=date]:font-semibold aria-[current=date]:text-brand md:min-h-8"
-                  >
-                    <span className="shrink-0">{formatDay(day.date)}</span>
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-normal text-muted">{day.routeLabel}</span>
-                    {unbooked > 0 && <span aria-hidden title="Not booked" className="size-2 shrink-0 rounded-full bg-alert" />}
-                    <span className="text-[13px] font-normal text-muted">{mine.length || ''}</span>
-                  </button>
+                  <DayButton
+                    day={day}
+                    cards={cards.filter((card) => card.dayId === day.id)}
+                    selected={day === selected}
+                    onChoose={onChoose}
+                  />
                 </li>
               )
             })}

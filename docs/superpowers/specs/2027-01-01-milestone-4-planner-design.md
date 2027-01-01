@@ -19,6 +19,11 @@ Implements milestone 4 of `SPEC.md` §PART 6, `WORKFLOWS.md` §3.3 Page 2 and `M
 - A deleted card's or stay's screenshots become unassigned, never deleted.
 - A stay closed without anything filled in is discarded.
 - Undo puts back only what the change touched, so edits made since then survive.
+- The Backlog shows the newest item first, so what was just added or returned is at the top. An item added while a filter is on gets that filter's category or status.
+- A card moved to another slot or day goes after the untimed cards already there.
+- Dropping a card on a day in the navigator keeps its slot and time.
+- Returning a card to the Backlog keeps its time, notes, status and screenshots.
+- The Backlog is a side drawer from 1024px wide and a tray below that.
 - A new trip opens in Planner. The trip overview stays for backup and delete.
 
 **Approaches**
