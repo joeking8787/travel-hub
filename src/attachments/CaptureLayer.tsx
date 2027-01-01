@@ -19,7 +19,9 @@ const isTextField = (element: Element | null) =>
 
 /** The item being typed in, else the one under the mouse, else the one with keyboard focus. */
 function pasteTarget(): Target | null {
-  if (document.querySelector('dialog[open]')) return null
+  // An open window takes the paste, if it is about one item. Otherwise it asks.
+  const dialog = [...document.querySelectorAll<HTMLElement>('dialog[open]')].at(-1)
+  if (dialog) return dialog.dataset.capture ? readTarget(dialog) : null
   const focused = document.activeElement
   const hovered = [...document.querySelectorAll(`${CAPTURE}:hover`)].at(-1)
   return (isTextField(focused) ? readTarget(focused) : null) ?? readTarget(hovered) ?? readTarget(focused)

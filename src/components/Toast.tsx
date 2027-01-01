@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 
 interface Toast {
   message: string
@@ -31,16 +31,28 @@ function undo(toast: Toast) {
   })
 }
 
+// A window covers and disables the page behind it, so only the area opened last shows the toast.
+let areas: symbol[] = []
+function setAreas(next: symbol[]) {
+  areas = next
+  listeners.forEach((listener) => listener())
+}
+
 const ACTION = 'h-11 min-w-11 shrink-0 cursor-pointer rounded-md px-3 font-semibold text-brand-line hover:text-surface'
 
 /** `atTop` keeps clear of controls at the bottom of a full-screen view. */
 export function ToastArea({ atTop = false }: { atTop?: boolean }) {
+  const [area] = useState(() => Symbol())
+  useEffect(() => {
+    setAreas([...areas, area])
+    return () => setAreas(areas.filter((other) => other !== area))
+  }, [area])
   const toast = useSyncExternalStore(
     (listener) => {
       listeners.add(listener)
       return () => listeners.delete(listener)
     },
-    () => current,
+    () => (areas.at(-1) === area ? current : null),
   )
   return (
     <div
@@ -48,7 +60,7 @@ export function ToastArea({ atTop = false }: { atTop?: boolean }) {
       className={`pointer-events-none fixed inset-x-4 z-20 flex justify-center ${
         atTop
           ? 'top-[calc(64px+env(safe-area-inset-top))]'
-          : 'bottom-[calc(72px+env(safe-area-inset-bottom))] md:bottom-6'
+          : 'bottom-[calc(72px+var(--tray,0px)+env(safe-area-inset-bottom))] md:bottom-[calc(24px+var(--tray,0px))]'
       }`}
     >
       {toast && (

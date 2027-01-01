@@ -26,7 +26,12 @@ Read the relevant doc before changing code:
 ### 3. No budgeting or cost tracking
 - No price, cost, currency or budget fields, UI or features.
 
-### 4. Anti-friction guardrails (`WORKFLOWS.md` §3.1–3.2)
+### 4. One editor: `Planner`
+- Three tabs only: `Research`, `Planner`, `Calendar`. Never build an `Edit Doc` page or any Word-style document editor.
+- All itinerary editing (trip, parts, days, routes, stays, cards) lives in `Planner`. `Research` may only create cards through `[→ Promote]`.
+- `[📄 Print]` opens the browser's print window with the full itinerary. Never add a preview screen or editing to it.
+
+### 5. Anti-friction guardrails (`WORKFLOWS.md` §3.1–3.2)
 - Inline click-to-edit everywhere; no "Edit Mode" toggle.
 - Immediate local writes with a 5-second `[Undo]` toast; no confirm dialogs (except full-trip overwrite import).
 - Batch entry: `Enter` adds the item, clears the input and **keeps focus**.

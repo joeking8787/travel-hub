@@ -23,7 +23,7 @@ export function NewTripPage() {
     setBusy(true)
     try {
       await openTrip(await createTrip({ title, startDate, endDate }))
-      navigate('trip')
+      navigate('planner')
     } catch (cause) {
       console.error('Could not create the trip', cause)
       setError('The trip couldn’t be saved. This device may be out of space.')

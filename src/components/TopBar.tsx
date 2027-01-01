@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Inbox, Map } from 'lucide-react'
+import { Inbox, Map, Printer } from 'lucide-react'
 import { db } from '../db'
 import type { Route } from '../routing'
 import { CaptureButton } from '../attachments/CaptureButton'
 import { getOpenTrip } from '../trips/tripStore'
+import { requestPrint } from '../print/request'
 import { NAV_ITEMS } from './navigation'
 import { OfflineBadge } from './OfflineBadge'
 
@@ -11,7 +12,7 @@ export function TopBar({ route }: { route: Route }) {
   const sharedCount = useLiveQuery(() => db.sharedInbox.count(), [], 0)
   const trip = useLiveQuery(getOpenTrip)
   return (
-    <header className="sticky top-0 z-10 border-b border-line bg-surface pt-[env(safe-area-inset-top)]">
+    <header className="sticky top-0 z-10 border-b border-line bg-surface pt-[env(safe-area-inset-top)] print:hidden">
       <div className="flex h-14 items-center gap-2 px-3 md:px-4">
         <a
           href="#/"
@@ -44,6 +45,18 @@ export function TopBar({ route }: { route: Route }) {
           ))}
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-1">
+          {trip && (
+            <button
+              type="button"
+              aria-label="Print itinerary"
+              title="Print or save as PDF"
+              onClick={() => void requestPrint()}
+              className="flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-md font-medium text-ink-2 hover:bg-hover lg:px-3"
+            >
+              <Printer aria-hidden className="size-5" />
+              <span className="hidden lg:inline">Print</span>
+            </button>
+          )}
           {trip && (
             <span className="hidden md:block">
               <CaptureButton target={null} label="Add screenshot" />

@@ -1,12 +1,15 @@
 import { BottomNav } from './components/BottomNav'
 import { TopBar } from './components/TopBar'
+import { CalendarPage } from './pages/CalendarPage'
 import { EmptyPage } from './pages/EmptyPage'
 import { NewTripPage } from './pages/NewTripPage'
+import { PlannerPage } from './pages/PlannerPage'
 import { SharedPage } from './pages/SharedPage'
 import { TripPage } from './pages/TripPage'
 import { WelcomePage } from './pages/WelcomePage'
 import { useRoute, type Route } from './routing'
 import { CaptureLayer } from './attachments/CaptureLayer'
+import { PrintLayer } from './print/PrintLayer'
 
 function Page({ route }: { route: Route }) {
   switch (route) {
@@ -19,11 +22,9 @@ function Page({ route }: { route: Route }) {
     case 'research':
       return <EmptyPage title="Research" description="Collect notes and screenshots before you plan." />
     case 'planner':
-      return <EmptyPage title="Day Planner" description="Arrange each day, from morning to late supper." />
-    case 'doc':
-      return <EmptyPage title="Edit Doc" description="Read and edit the whole trip as one document." />
+      return <PlannerPage />
     case 'calendar':
-      return <EmptyPage title="Calendar" description="See every day and stay at a glance." />
+      return <CalendarPage />
     case 'shared':
       return <SharedPage />
   }
@@ -34,11 +35,12 @@ export function App() {
   return (
     <>
       <TopBar route={route} />
-      <main className="px-4 pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-4">
+      <main className="px-4 pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-4 print:p-0">
         <Page route={route} />
       </main>
       <BottomNav route={route} />
       <CaptureLayer />
+      <PrintLayer />
     </>
   )
 }

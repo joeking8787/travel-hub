@@ -53,9 +53,9 @@ test('only ever contacts its own site', async ({ page, site, context }) => {
     if (!request.url().startsWith(site.url) && !request.url().startsWith('blob:')) outside.push(request.url())
   })
   await openAndCache(page, site.url)
-  for (const name of ['Research', 'Day Planner', 'Edit Doc', 'Calendar']) {
-    await page.getByRole('link', { name }).click()
-    await expect(page.getByRole('heading', { name })).toBeVisible()
+  for (const name of ['Research', 'Planner', 'Calendar']) {
+    await page.getByRole('link', { name, exact: true }).click()
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
   }
   expect(outside).toEqual([])
 })
@@ -125,7 +125,7 @@ test.describe('on a phone', () => {
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
     }
-    await page.getByRole('link', { name: 'Day Planner' }).tap()
-    await expect(page.getByRole('heading', { name: 'Day Planner' })).toBeVisible()
+    await page.getByRole('link', { name: 'Planner', exact: true }).tap()
+    await expect(page.getByRole('heading', { name: 'Planner', exact: true })).toBeVisible()
   })
 })

@@ -8,19 +8,12 @@ import { navigate } from '../routing'
 import { AttachmentStrip } from '../attachments/AttachmentStrip'
 import { CaptureButton } from '../attachments/CaptureButton'
 import { sameTarget, targetKey, targetOf, type Target } from '../attachments/target'
+import { STATUS } from '../planner/labels'
 import { exportTrip, recordBackup } from '../trips/backup'
 import { formatDay, formatTimestamp } from '../trips/dates'
 import type { Attachment, BackupKind, Card, TripContents } from '../trips/model'
 import { deleteTrip, getOpenTrip, readTrip, restoreTrip } from '../trips/tripStore'
 import { EmptyPage } from './EmptyPage'
-
-const STATUS: Record<Card['bookingStatus'], { label: string; style: string } | null> = {
-  NONE: null,
-  NOT_BOOKED: { label: 'Not Booked', style: 'border-alert-line bg-alert-soft text-alert' },
-  BOOKED: { label: 'Booked', style: 'border-booked-line bg-booked-soft text-booked' },
-  BUY_AT_VENUE: { label: 'Buy at Venue', style: 'border-venue-line bg-venue-soft text-venue' },
-  PRE_ORDERED: { label: 'Pre-Ordered', style: 'border-booked-line bg-booked-soft text-booked' },
-}
 
 function download(file: File) {
   const link = document.createElement('a')
@@ -47,7 +40,7 @@ function CardList({ cards, attachments }: { cards: Card[]; attachments: Attachme
   return (
     <ul>
       {cards.map((card) => {
-        const status = STATUS[card.bookingStatus]
+        const status = card.bookingStatus === 'NONE' ? null : STATUS[card.bookingStatus]
         const target: Target = { type: 'CARD', id: card.id }
         return (
           <li key={card.id} data-capture={targetKey(target)}>
