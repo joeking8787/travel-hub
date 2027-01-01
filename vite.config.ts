@@ -18,7 +18,9 @@ export default defineConfig({
       injectRegister: false,
       injectManifest: { globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json}'] },
       manifest: {
-        id: './',
+        // Absolute path, not './': every app on joeking8787.github.io would otherwise share the id
+        // https://joeking8787.github.io/, and Windows would install them as one app.
+        id: '/travel-hub/',
         name: 'Travel Planner',
         short_name: 'Travel Planner',
         description: 'Offline trip planner that keeps your data on your device.',
