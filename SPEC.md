@@ -9,7 +9,7 @@ Build a 100% offline-capable, local-first Progressive Web App (PWA) for pre-trip
 - **Primary Platforms:** Windows PC (Edge/Chrome installed PWA) and Android (Chrome installed PWA / Add to Home Screen).
 - **Hosting:** Static build deployed to a **public GitHub Pages** repository (`https://<username>.github.io/<repo>/`).
 - **Pages:** Three tabs: `Research`, `Planner` and `Calendar`. All itinerary entry and editing happens in `Planner`; there is no document-style editor. A `[📄 Print]` button produces a read-only PDF backup.
-- **Core Requirement:** Once loaded once on a device, the entire app—UI, fonts, icons, trip data, research notes, and pasted/uploaded screenshots—must work **100% offline** with zero network requests.
+- **Core Requirement:** Once loaded once on a device, the entire app—UI, fonts, icons, trip data, research notes, and pasted/uploaded screenshots—must work **100% offline** with zero network requests. The one exception is Google Drive sync (§1.4), which is off until the user connects it.
 
 ### 1.2 CRITICAL PRIVACY RULE (Public GitHub Pages)
 Because the compiled site is hosted on a **public** GitHub Pages URL:
@@ -17,7 +17,7 @@ Because the compiled site is hosted on a **public** GitHub Pages URL:
 2. The public app must ship with:
    - An empty/welcome state with **"Import Trip Bundle"** / **"Create New Trip"**, AND
    - A generic, fictional **"Demo Trip (5-Day Sample)"** button for testing.
-3. All real user data lives **strictly locally in the browser's IndexedDB** on the user's PC/Android device.
+3. All real user data lives **in the browser's IndexedDB** on the user's PC/Android device and, only if they connect it, in the private app folder of their own Google Drive (§1.4).
 4. Add `*.private.json` and `*.tripbundle.zip` to `.gitignore` so personal exports placed in the local repo folder are never pushed to GitHub.
 
 ### 1.3 Tech Stack & Offline PWA Configuration
@@ -39,6 +39,14 @@ Because the compiled site is hosted on a **public** GitHub Pages URL:
   - Use **state-based or Hash routing** (never History API paths that 404 on static refresh).
   - Include `.github/workflows/deploy.yml` to build `dist/` and deploy to GitHub Pages on push to `main`.
   - Request `navigator.storage.persist()` on startup and show an `Offline Ready ✓` badge.
+
+### 1.4 Google Drive Sync (Optional)
+- **Setup:** `VITE_GOOGLE_CLIENT_ID` holds the Google OAuth **Web Client ID**, which is public: in `.env.production` for the site and `.env.local` (not committed) for `npm run dev`. Without it, the app has no sync. There is no client secret: the app must never contain one.
+- **Scope:** `drive.appdata` only, a hidden folder that belongs to this app. It holds `travel-planner-data.json` (every trip, checked like a backup when read) and one `att_<id>` file per screenshot. Thumbnails are made again on each device. `settings`, `sharedInbox` and `lastBackup` stay on the device.
+- **When:** about 4 seconds after the last edit, when the app comes back online or into focus, and on `Sync now`. Google's sign-in window opens only from a tap, and the access token is kept only in memory, so the user reconnects after an hour or when the app is reopened. Edits wait until then.
+- **Bookkeeping:** `localStorage` keeps `lastSyncedAt`, `pendingSync` (when the latest unsent edit was made), `indexFileId` and `connected`, prefixed `travel-hub.drive.`. `src/sync/edits.ts` notices every write to a trip table; call `notAnEdit()` in a transaction that should not count.
+- **Conflict:** if both sides changed, a window offers `Pull from Drive` or `Keep Local & Overwrite Drive`. Each trip about to be replaced is downloaded first as `.trip.json`, or as `.tripbundle.zip` if it has screenshots that are not in Drive.
+- **Known limit:** a screenshot deleted from a trip stays in the Drive folder.
 
 ---
 

@@ -2,6 +2,11 @@
 node_modules/
 dist/
 .env*
+# Public build settings only (a Web Client ID is public). Never a client secret.
+!.env.production
+
+# Google's OAuth download, which holds the client secret
+client_secret*.json
 
 # Personal trip data: this repo is public, never commit these
 # (the inner * also matches renamed downloads such as "x.tripbundle (1).zip")

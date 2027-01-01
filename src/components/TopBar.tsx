@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Inbox, Map, Printer } from 'lucide-react'
 import { db } from '../db'
 import type { Route } from '../routing'
+import { DrivePill } from '../sync/DrivePill'
 import { CaptureButton } from '../attachments/CaptureButton'
 import { getOpenTrip } from '../trips/tripStore'
 import { requestPrint } from '../print/request'
@@ -76,6 +77,10 @@ export function TopBar({ route }: { route: Route }) {
           {/* A phone's bar has no room for it, so there it is on the list of trips. */}
           <span className="hidden md:block">
             <ThemeToggle />
+          </span>
+          {/* On a phone, waiting files take its place: with both, the bar would not fit. */}
+          <span className={sharedCount > 0 ? 'hidden md:block' : undefined}>
+            <DrivePill />
           </span>
           <OfflineBadge />
         </div>

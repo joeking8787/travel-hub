@@ -11,20 +11,11 @@ import { AttachmentStrip } from '../attachments/AttachmentStrip'
 import { CaptureButton } from '../attachments/CaptureButton'
 import { sameTarget, targetKey, targetOf, type Target } from '../attachments/target'
 import { STATUS } from '../planner/labels'
-import { exportTrip, recordBackup } from '../trips/backup'
+import { download, exportTrip, recordBackup } from '../trips/backup'
 import { formatDay, formatTimestamp } from '../trips/dates'
 import type { Attachment, BackupKind, Card, TripContents } from '../trips/model'
 import { deleteTrip, getOpenTrip, readTrip, restoreTrip } from '../trips/tripStore'
 import { EmptyPage } from './EmptyPage'
-
-function download(file: File) {
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(file)
-  link.download = file.name
-  link.click()
-  // The browser reads the file after this returns, so give it plenty of time.
-  setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
-}
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (

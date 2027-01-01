@@ -1,5 +1,6 @@
 import JSZip from 'jszip'
 import { db } from '../db'
+import { notAnEdit } from '../sync/edits'
 import { FieldError, describeFieldError, labelOf, parseBackupJson, type AttachmentEntry, type BackupJson } from './backupSchema'
 import { looksLikeTrip, parseLooseTrip } from './looseImport'
 import type { Attachment, BackupKind, TripContents } from './model'
@@ -40,6 +41,10 @@ const extensionOf = (type: string) => /^[a-z]+\/([a-z0-9]+)/.exec(type)?.[1] ?? 
 export async function exportTrip(id: string, kind: BackupKind): Promise<File> {
   const contents = await readTrip(id)
   if (!contents) throw new Error(`No trip ${id}`)
+  return buildBackup(contents, kind)
+}
+
+export async function buildBackup(contents: TripContents, kind: BackupKind): Promise<File> {
   const now = new Date()
   const zip = new JSZip()
 
@@ -67,7 +72,20 @@ export async function exportTrip(id: string, kind: BackupKind): Promise<File> {
 }
 
 export async function recordBackup(id: string, kind: BackupKind): Promise<void> {
-  await db.trips.update(id, { lastBackup: { at: Date.now(), kind } })
+  await db.transaction('rw', db.trips, async () => {
+    notAnEdit() // it stays on this device
+    await db.trips.update(id, { lastBackup: { at: Date.now(), kind } })
+  })
+}
+
+/** Hands a file to the user as a download. */
+export function download(file: File) {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(file)
+  link.download = file.name
+  link.click()
+  // The browser reads the file after this returns, so give it plenty of time.
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
 }
 
 // --- Import ---
