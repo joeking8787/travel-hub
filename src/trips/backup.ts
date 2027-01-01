@@ -1,6 +1,7 @@
 import JSZip from 'jszip'
 import { db } from '../db'
-import { parseBackupJson, type AttachmentEntry, type BackupJson } from './backupSchema'
+import { FieldError, describeFieldError, labelOf, parseBackupJson, type AttachmentEntry, type BackupJson } from './backupSchema'
+import { looksLikeTrip, parseLooseTrip } from './looseImport'
 import type { Attachment, BackupKind, TripContents } from './model'
 import { addTrip, readTrip, replaceTrip } from './tripStore'
 
@@ -10,8 +11,10 @@ const VERSION = 1
 /** A backup that cannot be read. The message is written for the user. */
 export class BackupError extends Error {}
 
-const NOT_A_BACKUP = 'This isn’t a Travel Planner backup. Choose a .tripbundle.zip or .trip.json file.'
+const NOT_A_BACKUP =
+  'This isn’t a Travel Planner trip file. Choose a .tripbundle.zip backup, or a trip saved as JSON (.json or .txt).'
 const DAMAGED = 'This backup is damaged or incomplete, so nothing was imported. Try exporting it again.'
+const NOT_JSON = 'This looks like a trip, but its text isn’t valid JSON, so nothing was imported. It may be cut off.'
 const TOO_NEW = 'This backup was made by a newer version of Travel Planner. Update the app here, then import it again.'
 
 export interface Backup {
@@ -124,20 +127,34 @@ export async function readBackup(file: Blob): Promise<Backup> {
   }
   if (json === undefined) throw new BackupError(NOT_A_BACKUP)
 
-  let raw: { format?: unknown; version?: unknown } | null
+  let raw: unknown
   try {
-    raw = JSON.parse(json)
-  } catch {
+    raw = JSON.parse(json.replace(/^\uFEFF/, ''))
+  } catch (error) {
     // A cut-off text backup is still recognisable by its first line.
-    throw new BackupError(isZip || json.includes(`"format": "${FORMAT}"`) ? DAMAGED : NOT_A_BACKUP)
+    if (isZip || json.includes(`"format": "${FORMAT}"`)) throw new BackupError(DAMAGED)
+    if (json.includes('"trip"')) throw new BackupError(`${NOT_JSON} (${(error as Error).message})`)
+    throw new BackupError(NOT_A_BACKUP)
   }
-  if (raw?.format !== FORMAT) throw new BackupError(NOT_A_BACKUP)
-  if (typeof raw.version === 'number' && raw.version > VERSION) throw new BackupError(TOO_NEW)
+  const record = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
+  // Hand-written files sometimes say `schemaVersion` instead.
+  const version = record.version ?? record.schemaVersion
+  if (typeof version === 'number' && version > VERSION) throw new BackupError(TOO_NEW)
 
   try {
-    if (raw.version !== VERSION) throw new TypeError('Unknown version')
-    const { kind, exportedAt, attachments: entries, trip, ...rows } = parseBackupJson(raw)
-    if ((kind === 'FULL') !== isZip) throw new TypeError('Wrong kind of file')
+    let backup: BackupJson
+    if (isZip) {
+      // A full backup only ever comes from the app, so it is held to the exact format.
+      if (record.format !== FORMAT) throw new BackupError(NOT_A_BACKUP)
+      if (record.version !== VERSION) throw new TypeError('Unknown version')
+      backup = parseBackupJson(raw)
+      if (backup.kind !== 'FULL') throw new TypeError('Wrong kind of file')
+    } else {
+      // Text: a backup from the app, or a trip written by hand or by an AI tool.
+      if (!looksLikeTrip(raw)) throw new BackupError(NOT_A_BACKUP)
+      backup = parseLooseTrip(raw)
+    }
+    const { kind, exportedAt, attachments: entries, trip, ...rows } = backup
 
     const blobAt = async (path: string, type: string) => {
       const entry = zip?.file(path)
@@ -154,14 +171,25 @@ export async function readBackup(file: Blob): Promise<Backup> {
       })
     }
 
-    for (const table of [...Object.values(rows), attachments]) {
-      if (table.some((row) => row.tripId !== trip.id)) throw new TypeError('Row from another trip')
-      if (new Set(table.map((row) => row.id)).size !== table.length) throw new TypeError('Repeated id')
+    const tables: [string, { id: string; tripId: string }[]][] = Object.entries({ ...rows, attachments })
+    for (const [key, table] of tables) {
+      table.forEach((row, index) => {
+        if (row.tripId !== trip.id) throw new FieldError('belongs to another trip', [key, index, 'tripId'], { 1: labelOf(row) ?? '' })
+        const first = table.findIndex((other) => other.id === row.id)
+        if (first !== index) {
+          throw new FieldError(`has the same id as item ${first + 1} of the list`, [key, index, 'id'], { 1: labelOf(row) ?? '' })
+        }
+      })
     }
     const contents = repairLinks({ trip: { ...trip, lastBackup: { at: exportedAt, kind } }, ...rows, attachments })
     return { kind, exportedAt, contents }
   } catch (error) {
+    if (error instanceof BackupError) throw error
     console.error('Backup refused', error)
+    if (error instanceof FieldError) {
+      const detail = `${describeFieldError(error)}.`
+      throw new BackupError(isZip ? `${DAMAGED} ${detail}` : `Nothing was imported. ${detail}`)
+    }
     throw new BackupError(DAMAGED)
   }
 }

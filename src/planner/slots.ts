@@ -21,7 +21,8 @@ export function slotOf({ sectionGroup, timeSlot }: Place): Slot {
   return sectionGroup === 'ACTION_NOTES' ? 'ACTIONS' : timeSlot
 }
 
-function timeSlotAt(time: string): Card['timeSlot'] {
+/** The time of day a `HH:MM` time falls in. */
+export function timeSlotAt(time: string): Card['timeSlot'] {
   if (time < '05:00' || time >= '21:00') return 'SUPPER_NIGHT'
   if (time < '12:00') return 'MORNING'
   return time < '17:00' ? 'AFTERNOON' : 'EVENING'

@@ -104,7 +104,7 @@ test('importing a trip that is already here asks what to do', async ({ page }) =
 
 test('explains a file that is not a backup', async ({ page }) => {
   await importFile(page, { name: 'notes.zip', mimeType: 'application/zip', buffer: Buffer.from('hello') })
-  await expect(page.getByRole('alert')).toContainText('isn’t a Travel Planner backup')
+  await expect(page.getByRole('alert')).toContainText('isn’t a Travel Planner trip file')
 })
 
 test('deletes at once and can undo, images included', async ({ page }) => {

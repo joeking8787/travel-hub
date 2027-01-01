@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto'
+import { readFileSync } from 'node:fs'
 import JSZip from 'jszip'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { db } from '../db'
@@ -135,12 +136,12 @@ test('refuses cut-off and corrupted files', async () => {
 })
 
 test('refuses files that are not backups', async () => {
-  await refused(new Blob([]), 'isn’t a Travel Planner backup')
-  await refused(new Blob(['hello']), 'isn’t a Travel Planner backup')
-  await refused(new Blob(['null']), 'isn’t a Travel Planner backup')
-  await refused(new Blob(['{"a":1}']), 'isn’t a Travel Planner backup')
+  await refused(new Blob([]), 'isn’t a Travel Planner trip file')
+  await refused(new Blob(['hello']), 'isn’t a Travel Planner trip file')
+  await refused(new Blob(['null']), 'isn’t a Travel Planner trip file')
+  await refused(new Blob(['{"a":1}']), 'isn’t a Travel Planner trip file')
   const zip = new JSZip().file('a.txt', 'a')
-  await refused(new Blob([await zip.generateAsync({ type: 'arraybuffer' })]), 'isn’t a Travel Planner backup')
+  await refused(new Blob([await zip.generateAsync({ type: 'arraybuffer' })]), 'isn’t a Travel Planner trip file')
 })
 
 test.each<[string, string, (json: any) => void]>([
@@ -167,4 +168,82 @@ test('promoted lines follow their cards into a copy, and older backups have none
 
   const old = await readBackup(await tampered('TEXT', (json) => json.researchNotes.forEach((note: any) => delete note.promotions)))
   expect(old.contents.researchNotes.map((note) => note.promotions)).toEqual([[], []])
+})
+
+// --- Trip files written by hand or by an AI tool ---
+
+/** The shape an AI tool wrote for a real trip: no format line, a date string, time ranges, saved as .txt. */
+const handWritten = readFileSync(new URL('./fixtures/hand-written-trip.txt', import.meta.url), 'utf8')
+const looseFile = (json: unknown) => new Blob([JSON.stringify(json)], { type: 'text/plain' })
+
+test('a hand-written trip file imports, with time ranges kept in the notes', async () => {
+  const backup = await readBackup(new Blob([handWritten], { type: 'text/plain' }))
+  expect(backup.kind).toBe('TEXT')
+  expect(backup.exportedAt).toBe(Date.parse('2030-05-01T09:00:00.000Z'))
+  const { trip, days, stays, cards, researchNotes } = backup.contents
+  expect(trip).toMatchObject({ id: 'sample-trip', title: 'Sample Coast Trip', startDate: '2030-06-03' })
+  expect([days.length, stays.length, cards.length]).toEqual([3, 1, 4])
+  const card = (id: string) => cards.find((c) => c.id === id)!
+  // The notes already say when it lands, so they stay as they were.
+  expect(card('sample-card-1')).toMatchObject({ exactTime: '13:50', subtitleOrNotes: 'Lands 19:05', dayId: 'sample-day-1' })
+  expect(card('sample-card-2')).toMatchObject({ exactTime: '10:30', subtitleOrNotes: '10:30 → 12:24 · Car 3' })
+  expect(card('sample-card-3')).toMatchObject({ exactTime: '18:30', subtitleOrNotes: 'Cash only' })
+  expect(researchNotes[0].promotions).toEqual([])
+
+  await wipe()
+  expect(await importBackup(backup, 'NEW')).toBe('sample-trip')
+  expect((await readTrip('sample-trip'))!.cards).toHaveLength(4)
+})
+
+test('a sparse trip file gets safe defaults for everything it leaves out', async () => {
+  const { contents } = await readBackup(
+    looseFile({
+      trip: { title: 'Weekend away' },
+      days: [{ id: 'd1', date: '2030-07-01' }, { date: '2030-07-02T00:00:00Z', title: 'Home' }],
+      cards: [
+        { title: 'Lunch', date: '2030-07-01', time: '12.30pm', category: 'food', bookingStatus: 'confirmed', timeSlot: 'lunch' },
+        { title: 'Pack', sectionGroup: 'action notes', exactTime: 'after breakfast', order: '5' },
+        { title: 'Mystery', category: 'SPACE', bookingStatus: 'MAYBE', dayId: 'nowhere' },
+      ],
+      stays: [{ name: 'Cabin', checkInDate: '2030-07-01' }],
+    }),
+  )
+  expect(contents.trip).toMatchObject({ title: 'Weekend away', startDate: '2030-07-01', endDate: '2030-07-02', routeBreadcrumbs: [] })
+  expect(contents.days[1]).toMatchObject({ date: '2030-07-02', routeLabel: 'Home', order: 1, partId: null })
+  const [lunch, pack, mystery] = contents.cards
+  expect(lunch).toMatchObject({
+    dayId: 'd1', locationState: 'SCHEDULED', exactTime: '12:30', timeSlot: 'AFTERNOON', category: 'FOOD',
+    bookingStatus: 'BOOKED', sectionGroup: 'PLANS_BOOKINGS', isCompleted: false, subtitleOrNotes: '',
+  })
+  expect(pack).toMatchObject({
+    locationState: 'BACKLOG', dayId: null, exactTime: null, sectionGroup: 'ACTION_NOTES', subtitleOrNotes: 'after breakfast', order: 5,
+  })
+  expect(mystery).toMatchObject({ category: 'ACTIVITY', bookingStatus: 'NONE', locationState: 'BACKLOG', dayId: null })
+  expect(contents.stays[0]).toMatchObject({ hotelName: 'Cabin', checkOutDate: '2030-07-02', breakfastIncluded: false, notes: '' })
+  expect(new Set(contents.cards.map((c) => c.tripId))).toEqual(new Set([contents.trip.id]))
+})
+
+test.each<[string, unknown, string]>([
+  [
+    'an impossible date',
+    { trip: {}, days: [{ date: '2030-06-01' }, { date: '2030-02-30', routeLabel: 'Coast' }] },
+    'Day 2 (“Coast”), “date” has “2030-02-30”, which isn’t a real date',
+  ],
+  ['a stay with no dates', { trip: {}, days: [], stays: [{ hotelName: 'Inn' }] }, 'Stay 1 (“Inn”), “checkInDate” is missing'],
+  [
+    'a repeated id',
+    { trip: {}, days: [], cards: [{ id: 'a', title: 'One' }, { id: 'a', title: 'Two' }] },
+    'Card 2 (“Two”), “id” has the same id as item 1',
+  ],
+])('names the item when a trip file has %s', async (_, json, message) => {
+  await refused(looseFile(json), message)
+})
+
+test('says why a trip file that isn’t valid JSON was refused', async () => {
+  await refused(new Blob([handWritten.replace('"trip": {', '"trip": {,')]), 'isn’t valid JSON')
+  await refused(looseFile({ schemaVersion: 2, trip: {}, days: [] }), 'newer version')
+})
+
+test('a full backup still names what it refused', async () => {
+  await refused(await tampered('FULL', (j) => (j.days[1].date = '2027-02-30')), 'Try exporting it again. Day 2 (')
 })
