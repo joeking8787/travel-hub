@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react'
 interface Toast {
   message: string
   onUndo?: () => Promise<void>
+  onChange?: () => void
 }
 
 const DURATION_MS = 5000
@@ -17,9 +18,9 @@ function setToast(next: Toast | null) {
   listeners.forEach((listener) => listener())
 }
 
-/** Shows a message for 5 seconds, with an Undo button if `onUndo` is given. Replaces any earlier one. */
-export function showToast(message: string, onUndo?: () => Promise<void>) {
-  setToast({ message, onUndo })
+/** Shows a message for 5 seconds, with an Undo or Change button for each action given. Replaces any earlier one. */
+export function showToast(message: string, onUndo?: () => Promise<void>, onChange?: () => void) {
+  setToast({ message, onUndo, onChange })
 }
 
 function undo(toast: Toast) {
@@ -30,7 +31,10 @@ function undo(toast: Toast) {
   })
 }
 
-export function ToastArea() {
+const ACTION = 'h-11 min-w-11 shrink-0 cursor-pointer rounded-md px-3 font-semibold text-brand-line hover:text-surface'
+
+/** `atTop` keeps clear of controls at the bottom of a full-screen view. */
+export function ToastArea({ atTop = false }: { atTop?: boolean }) {
   const toast = useSyncExternalStore(
     (listener) => {
       listeners.add(listener)
@@ -41,17 +45,29 @@ export function ToastArea() {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-4 bottom-[calc(72px+env(safe-area-inset-bottom))] z-20 flex justify-center md:bottom-6"
+      className={`pointer-events-none fixed inset-x-4 z-20 flex justify-center ${
+        atTop
+          ? 'top-[calc(64px+env(safe-area-inset-top))]'
+          : 'bottom-[calc(72px+env(safe-area-inset-bottom))] md:bottom-6'
+      }`}
     >
       {toast && (
-        <div className="pointer-events-auto flex min-h-11 max-w-full items-center gap-2 rounded-lg bg-ink pl-4 text-surface shadow-lg">
-          <span className="min-w-0 truncate py-2 pr-2">{toast.message}</span>
-          {toast.onUndo && (
+        <div className="pointer-events-auto flex min-h-11 max-w-full items-center gap-2 rounded-lg border border-surface/25 bg-ink pl-4 text-surface shadow-lg">
+          <span className="line-clamp-2 min-w-0 py-2 pr-2 wrap-anywhere">{toast.message}</span>
+          {toast.onChange && (
             <button
               type="button"
-              onClick={() => undo(toast)}
-              className="h-11 min-w-11 cursor-pointer rounded-md px-4 font-semibold text-brand-line hover:text-surface"
+              onClick={() => {
+                setToast(null)
+                toast.onChange?.()
+              }}
+              className={ACTION}
             >
+              Change
+            </button>
+          )}
+          {toast.onUndo && (
+            <button type="button" onClick={() => undo(toast)} className={ACTION}>
               Undo
             </button>
           )}

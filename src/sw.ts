@@ -18,7 +18,7 @@ registerRoute(
   async ({ request }) => {
     let result: string
     try {
-      result = (await receiveShare(await request.formData())) > 0 ? '' : '?error=unsupported'
+      result = (await receiveShare(await request.formData())) > 0 ? '?new' : '?error=unsupported'
     } catch (error) {
       console.error('Could not save shared files', error)
       result = '?error=save'

@@ -1,5 +1,4 @@
 import { BottomNav } from './components/BottomNav'
-import { ToastArea } from './components/Toast'
 import { TopBar } from './components/TopBar'
 import { EmptyPage } from './pages/EmptyPage'
 import { NewTripPage } from './pages/NewTripPage'
@@ -7,6 +6,7 @@ import { SharedPage } from './pages/SharedPage'
 import { TripPage } from './pages/TripPage'
 import { WelcomePage } from './pages/WelcomePage'
 import { useRoute, type Route } from './routing'
+import { CaptureLayer } from './attachments/CaptureLayer'
 
 function Page({ route }: { route: Route }) {
   switch (route) {
@@ -37,8 +37,8 @@ export function App() {
       <main className="px-4 pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-4">
         <Page route={route} />
       </main>
-      <ToastArea />
       <BottomNav route={route} />
+      <CaptureLayer />
     </>
   )
 }

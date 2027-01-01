@@ -164,7 +164,7 @@ export function buildDemoTrip(now: Date): TripContents {
         targetType: 'DAY', dayId: 'demo-day-1',
       }),
       attachment(2, 'museum-ticket.svg', 'Museum ticket', sampleImage('Clockwork Museum', ['Admit two', 'Entry 14:00'], '#059669'), {
-        targetType: 'CARD', dayId: 'demo-day-2', cardId: cardId('Clockwork Museum'),
+        targetType: 'CARD', cardId: cardId('Clockwork Museum'),
       }),
       attachment(3, 'train-times.svg', 'Train timetable', sampleImage('Scenic Train', ['10:30  Larkspur', '12:05  Mossgate'], '#7C3AED'), {
         targetType: 'RESEARCH', researchNoteId: 'demo-note-1',

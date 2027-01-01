@@ -13,6 +13,11 @@ export function isDate(value: string): boolean {
 
 export const addDays = (date: string, count: number) => toDate(toTime(date) + count * DAY_MS)
 
+/** Today on this device's own calendar. */
+export function localToday(now = new Date()): string {
+  return toDate(now.getTime() - now.getTimezoneOffset() * 60_000)
+}
+
 /** Every date from start to end, including both. */
 export function datesBetween(start: string, end: string): string[] {
   const count = (toTime(end) - toTime(start)) / DAY_MS + 1

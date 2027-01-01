@@ -1,7 +1,12 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Camera } from 'lucide-react'
 import type { Route } from '../routing'
+import { CaptureButton } from '../attachments/CaptureButton'
+import { getOpenTrip } from '../trips/tripStore'
 import { NAV_ITEMS } from './navigation'
 
 export function BottomNav({ route }: { route: Route }) {
+  const trip = useLiveQuery(getOpenTrip)
   return (
     <nav
       aria-label="Pages"
@@ -20,6 +25,16 @@ export function BottomNav({ route }: { route: Route }) {
             {shortLabel}
           </a>
         ))}
+        {trip && (
+          <CaptureButton
+            target={null}
+            label="Add screenshot"
+            className="flex flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 text-xs font-semibold text-muted"
+          >
+            <Camera aria-hidden className="size-5" />
+            Add
+          </CaptureButton>
+        )}
       </div>
     </nav>
   )
