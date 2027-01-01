@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Inbox, Map } from 'lucide-react'
 import { db } from '../db'
 import type { Route } from '../routing'
+import { CaptureButton } from '../attachments/CaptureButton'
 import { getOpenTrip } from '../trips/tripStore'
 import { NAV_ITEMS } from './navigation'
 import { OfflineBadge } from './OfflineBadge'
@@ -43,6 +44,11 @@ export function TopBar({ route }: { route: Route }) {
           ))}
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-1">
+          {trip && (
+            <span className="hidden md:block">
+              <CaptureButton target={null} label="Add screenshot" />
+            </span>
+          )}
           {sharedCount > 0 && (
             <a
               href="#/shared"
