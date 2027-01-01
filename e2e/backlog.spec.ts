@@ -144,6 +144,63 @@ test('drags between the Backlog, slots and days', async ({ page }) => {
   await expect(item(slot(page, 'Evening'), 'Observatory')).toBeVisible()
 })
 
+/** Puts Alpha and Beta after Harbour Market. */
+async function fillMorning(page: Page) {
+  await slot(page, 'Morning').getByRole('button', { name: 'Add to Morning' }).click()
+  for (const text of ['Alpha', 'Beta']) {
+    await page.keyboard.type(text)
+    await page.keyboard.press('Enter')
+  }
+  await page.keyboard.press('Escape')
+  await expect(items(slot(page, 'Morning'))).toHaveText([/Harbour/, /Alpha/, /Beta/])
+}
+
+test('dragging puts a card between others, in its slot or from elsewhere', async ({ page }) => {
+  await fillMorning(page)
+  const morning = slot(page, 'Morning')
+  /** Drops a card on the top or bottom edge of another. */
+  const dropAt = async (from: Locator, onto: string, edge: 'top' | 'bottom') => {
+    const start = await centre(from)
+    await page.mouse.move(start.x, start.y)
+    await page.mouse.down()
+    const box = (await item(morning, onto).boundingBox())!
+    await page.mouse.move(box.x + 60, edge === 'top' ? box.y + 5 : box.y + box.height - 5, { steps: 8 })
+    await expect(item(morning, onto)).toHaveAttribute('data-insert', edge === 'top' ? 'before' : 'after')
+    await page.mouse.up()
+  }
+  await dropAt(title(morning, 'Beta'), 'Harbour', 'top')
+  await expect(items(morning)).toHaveText([/Beta/, /Harbour/, /Alpha/])
+  await expect(page.locator('[data-insert]')).toHaveCount(0)
+  await undo(page)
+  await expect(items(morning)).toHaveText([/Harbour/, /Alpha/, /Beta/])
+  await dropAt(title(morning, 'Harbour Market'), 'Alpha', 'bottom')
+  await expect(items(morning)).toHaveText([/Alpha/, /Harbour/, /Beta/])
+  await dropAt(title(backlog(page), 'Salt bread bakery'), 'Harbour', 'top')
+  await expect(items(morning)).toHaveText([/Alpha/, /Salt bread/, /Harbour/, /Beta/])
+  await page.reload()
+  await dayButton(page, 'Tue').click()
+  await expect(items(morning)).toHaveText([/Alpha/, /Salt bread/, /Harbour/, /Beta/])
+})
+
+test('Move up and Move down reorder without dragging', async ({ page }) => {
+  await fillMorning(page)
+  const morning = slot(page, 'Morning')
+  const beta = item(morning, 'Beta')
+  await beta.getByRole('button', { name: 'Details' }).click()
+  await expect(beta.getByRole('button', { name: 'Move down' })).toBeDisabled()
+  await beta.getByRole('button', { name: 'Move up' }).click()
+  await expect(items(morning)).toHaveText([/Harbour/, /Beta/, /Alpha/])
+  await beta.getByRole('button', { name: 'Move up' }).click()
+  await expect(items(morning)).toHaveText([/Beta/, /Harbour/, /Alpha/])
+  await expect(beta.getByRole('button', { name: 'Move up' })).toBeDisabled()
+  await beta.getByRole('button', { name: 'Move down' }).click()
+  await expect(items(morning)).toHaveText([/Harbour/, /Beta/, /Alpha/])
+  // A time decides the place, so there is nothing to choose.
+  const museum = item(slot(page, 'Afternoon'), 'Clockwork Museum')
+  await museum.getByRole('button', { name: 'Details' }).click()
+  await expect(museum.getByRole('button', { name: /^Move (up|down)$/ })).toHaveCount(0)
+})
+
 test('a drag shows what is being moved, beside the pointer', async ({ page }) => {
   const from = await centre(title(slot(page, 'Afternoon'), 'Clockwork Museum'))
   await page.mouse.move(from.x, from.y)
@@ -286,6 +343,26 @@ test.describe('on a phone', () => {
     await page.waitForTimeout(300) // long enough for a move to have been stored
     await expect(items(backlog(page))).toHaveCount(4)
     await expect(first).toBeVisible()
+  })
+
+  test('a long press reorders, and the buttons for it are thumb-sized', async ({ page }) => {
+    await fillMorning(page)
+    const morning = slot(page, 'Morning')
+    const cdp = await page.context().newCDPSession(page)
+    await item(morning, 'Alpha').evaluate((element) => element.scrollIntoView({ block: 'center' }))
+    await touch(cdp, 'touchStart', await centre(title(morning, 'Alpha')))
+    await expect(page.getByTestId('dragged')).toBeVisible()
+    const box = (await item(morning, 'Harbour').boundingBox())!
+    for (const y of [30, 20, 10]) await touch(cdp, 'touchMove', { x: box.x + 60, y: box.y + y })
+    await expect(item(morning, 'Harbour')).toHaveAttribute('data-insert', 'before')
+    await touch(cdp, 'touchEnd')
+    await expect(items(morning)).toHaveText([/Alpha/, /Harbour/, /Beta/])
+    await item(morning, 'Alpha').getByRole('button', { name: 'Details' }).tap()
+    for (const name of ['Move up', 'Move down']) {
+      const size = (await item(morning, 'Alpha').getByRole('button', { name }).boundingBox())!
+      expect(Math.min(size.width, size.height)).toBeGreaterThanOrEqual(44)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
   })
 
   test('a quick swipe over a card scrolls and does not drag', async ({ page }) => {

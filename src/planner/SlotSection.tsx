@@ -20,6 +20,8 @@ interface Props {
 export function SlotSection({ day, days, slot, hint, cards, attachments }: Props) {
   const [adding, setAdding] = useState(false)
   const label = slotLabel(slot)
+  const sorted = sortCards(cards)
+  const sequence = sorted.filter((card) => !card.exactTime).map((card) => card.id)
   const dropProps = useDropPlace({ type: 'DAY', dayId: day.id, slot })
   return (
     <section aria-label={label} {...dropProps}>
@@ -36,8 +38,8 @@ export function SlotSection({ day, days, slot, hint, cards, attachments }: Props
       </button>
       {cards.length > 0 && (
         <ul className="mt-1 space-y-1.5">
-          {sortCards(cards).map((card) => (
-            <CardRow key={card.id} card={card} days={days} attachments={attachments} />
+          {sorted.map((card) => (
+            <CardRow key={card.id} card={card} days={days} sequence={sequence} attachments={attachments} />
           ))}
         </ul>
       )}

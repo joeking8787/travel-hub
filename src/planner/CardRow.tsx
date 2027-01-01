@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Ellipsis, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Ellipsis, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { AttachmentStrip } from '../attachments/AttachmentStrip'
 import { CaptureButton } from '../attachments/CaptureButton'
@@ -72,14 +72,21 @@ interface Props {
   days: Day[]
   /** The day a backlog card is offered first. */
   current?: Day
+  /** The ids of the cards without a time in the same slot, in order. */
+  sequence?: string[]
   attachments: Attachment[]
 }
 
+const NO_CARDS: string[] = []
+const MOVE =
+  'flex size-11 cursor-pointer items-center justify-center rounded-md text-ink-2 hover:bg-hover disabled:cursor-default disabled:text-muted disabled:opacity-40'
+
 /** A card on a day or in the backlog. */
-export function CardRow({ card, days, current, attachments }: Props) {
+export function CardRow({ card, days, current, sequence = NO_CARDS, attachments }: Props) {
   const [open, setOpen] = useState(false)
   const [assigning, setAssigning] = useState(false)
-  const { isDragging, dragProps } = useCardDrag(card)
+  const position = sequence.indexOf(card.id) // -1 for a card with a time
+  const { isDragging, dragProps } = useCardDrag(card, sequence[position + 1] ?? null)
   const day = days.find(({ id }) => id === card.dayId)
   const isTodo = slotOf(card) === 'ACTIONS' || (!day && card.category === 'TODO')
   const target: Target = { type: 'CARD', id: card.id }
@@ -91,7 +98,7 @@ export function CardRow({ card, days, current, attachments }: Props) {
     <li
       data-capture={targetKey(target)}
       {...dragProps}
-      className={`rounded-lg border border-l-4 border-line bg-surface px-2 py-1 shadow-card pointer-coarse:select-none ${CATEGORY[card.category].stripe} ${isDragging ? 'opacity-50' : ''}`}
+      className={`relative rounded-lg border border-l-4 border-line bg-surface px-2 py-1 shadow-card pointer-coarse:select-none ${CATEGORY[card.category].stripe} ${isDragging ? 'opacity-50' : ''}`}
     >
       <div className="flex items-start gap-1">
         {isTodo && (
@@ -211,6 +218,30 @@ export function CardRow({ card, days, current, attachments }: Props) {
           <div className="col-span-2">
             <TextField label="Notes" value={card.subtitleOrNotes} multiline onSave={(subtitleOrNotes) => save({ subtitleOrNotes })} />
           </div>
+          {day && position >= 0 && sequence.length > 1 && (
+            <div className="order-last flex justify-self-end">
+              <button
+                type="button"
+                aria-label="Move up"
+                title="Move up"
+                disabled={position === 0}
+                onClick={() => void sendToDay(card, day, slotOf(card), sequence[position - 1])}
+                className={MOVE}
+              >
+                <ArrowUp aria-hidden className="size-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Move down"
+                title="Move down"
+                disabled={position === sequence.length - 1}
+                onClick={() => void sendToDay(card, day, slotOf(card), sequence[position + 2] ?? null)}
+                className={MOVE}
+              >
+                <ArrowDown aria-hidden className="size-4" />
+              </button>
+            </div>
+          )}
           <button
             type="button"
             onClick={() => void perform(() => removeCard(card.id), () => `Deleted “${card.title}”`)}

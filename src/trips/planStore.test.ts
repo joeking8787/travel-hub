@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, expect, test } from 'vitest'
 import { addAttachments } from '../attachments/attachmentStore'
 import { db } from '../db'
+import { sortCards } from '../planner/slots'
 import { addDays } from './dates'
 import { addDemoTrip } from './demoTrip'
 import type { TripContents } from './model'
@@ -328,4 +329,27 @@ test('undoing a return keeps the card in the backlog if its day has gone', async
   await removeDay('demo-day-5')
   await undo()
   expect(await demoCard('Flight ZZ 102 home')).toMatchObject({ dayId: null, locationState: 'BACKLOG' })
+})
+
+const inMorning = async (id: string) =>
+  sortCards((await read(id)).cards.filter((c) => c.dayId && c.timeSlot === 'MORNING' && c.sectionGroup === 'PLANS_BOOKINGS'))
+
+test('a card can be put before another, or last', async () => {
+  const id = await week()
+  const day = (await read(id)).days[0].id
+  for (const text of ['a', 'b', 'c', '9:00 timed']) await addCard(day, 'MORNING', text)
+  await addToBacklog(id, 'new')
+  const titles = async () => (await inMorning(id)).map((c) => c.title).join(' ')
+  const idOf = async (title: string) => (await read(id)).cards.find((c) => c.title === title)!.id
+  const { undo } = await moveCard(await idOf('c'), 'MORNING', day, await idOf('a'))
+  expect(await titles()).toBe('timed c a b')
+  await undo()
+  expect(await titles()).toBe('timed a b c')
+  await moveCard(await idOf('a'), 'MORNING', day, null)
+  expect(await titles()).toBe('timed b c a')
+  await moveCard(await idOf('new'), 'MORNING', day, await idOf('c'))
+  expect(await titles()).toBe('timed b new c a')
+  // The card it was to go before has gone: it goes last.
+  await moveCard(await idOf('b'), 'MORNING', day, 'nowhere')
+  expect(await titles()).toBe('timed new c a b')
 })

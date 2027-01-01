@@ -6,7 +6,7 @@
 
 **Architecture:** `planStore.ts` gains the Backlog changes. One `Backlog` component is a drawer on wide screens and a pull-up tray below 1024px. `src/planner/drag.tsx` wraps `@dnd-kit/core`; drags, menus and buttons all end in the same functions in `moves.ts`. Backlog items reuse `CardRow`.
 
-**Tech Stack:** adds `@dnd-kit/core`. Not `@dnd-kit/sortable`: the design has no reordering within a slot.
+**Tech Stack:** adds `@dnd-kit/core`. Not `@dnd-kit/sortable`: a place between two cards needs only a line, not a list that rearranges itself.
 
 **Spec:** `docs/superpowers/specs/2027-01-01-milestone-4-planner-design.md`
 

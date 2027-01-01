@@ -40,7 +40,7 @@
     - `[+ Part]` starts a Part at the selected day, up to the next Part. Removing a Part keeps its days.
   - **Day Header:** Date, inline editable route (`City A -> City B`), `🏨 STAY` banner, `📷` and the Day Screenshots Strip.
   - **Stay Popover (PC) / Drawer (Android):** Clicking the `🏨 STAY` banner, or `[+ Add Stay]` on a day without one, creates or edits a stay: hotel name, check-in/out dates, rooms, breakfast, cancellation deadline, notes and stay screenshots. A multi-night stay is one record, shown on every night it covers.
-  - **Fast Inline `[+]` Entry:** Every slot has a `[+]` that opens an input in place. `Enter` saves the card, clears the input and keeps focus for the next one. A time typed first (`14:00 Museum`) sets the card's exact time. The time decides the slot, so it moves to `Afternoon` even if typed under `Morning`. Within a slot, timed cards come first, in time order.
+  - **Fast Inline `[+]` Entry:** Every slot has a `[+]` that opens an input in place. `Enter` saves the card, clears the input and keeps focus for the next one. A time typed first (`14:00 Museum`) sets the card's exact time. The time decides the slot, so it moves to `Afternoon` even if typed under `Morning`. Within a slot, timed cards come first, in time order; the rest can be reordered by dragging or with `Move up` / `Move down`.
   - **`Anytime` Strip:** Shown only on days that have plans with no time of day.
   - **Cards:** 1-click inline title edit, 1-click booking status cycling (`None` → `Not Booked` → `Booked` → `Buy at Venue` → `Pre-Ordered`), 1-click slot change, `📷` attach, and `[←]` return to Backlog.
 - **Page 3 — `Calendar`:**

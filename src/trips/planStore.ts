@@ -1,7 +1,7 @@
 import type { EntityTable } from 'dexie'
 import { linksFor, targetOf, UNASSIGNED } from '../attachments/target'
 import { db } from '../db'
-import { parseEntry, placeIn, slotOf, type Slot } from '../planner/slots'
+import { parseEntry, placeIn, slotOf, sortCards, type Slot } from '../planner/slots'
 import { addDays, checkTripDates, countDays, datesBetween, formatRange } from './dates'
 import type { Card, Day, Part, Stay, Trip, TripContents } from './model'
 import { readTrip } from './tripStore'
@@ -348,12 +348,14 @@ export const discardEmptyStay = (id: string) =>
 
 /**
  * Moves a card to a slot, and to another day if one is given. A time that belongs to a different slot is dropped.
- * Without a slot, the card keeps its own and its time.
+ * Without a slot, the card keeps its own and its time. It goes before the card `beforeId`, or else last, which
+ * only shows among cards without a time.
  */
 export async function moveCard(
   id: string,
   slot: Slot | null,
   dayId?: string,
+  beforeId: string | null = null,
 ): Promise<Change & { slot: Slot; droppedTime: string | null }> {
   let movedTo = slot
   let droppedTime: string | null = null
@@ -371,6 +373,14 @@ export async function moveCard(
       exactTime: droppedTime ? null : card.exactTime,
       order: nextOrder(cards),
     })
+    // The cards it goes before follow it to the end, in the order they were in.
+    const following = sortCards(
+      cards.filter((other) => other.id !== id && other.dayId === (dayId ?? card.dayId) && slotOf(other) === movedTo),
+    )
+    const index = following.findIndex((other) => other.id === beforeId)
+    for (const [offset, other] of (index < 0 ? [] : following.slice(index)).entries()) {
+      await writer.update('cards', other, { order: nextOrder(cards) + 1 + offset })
+    }
   })
   return { ...result, slot: movedTo!, droppedTime }
 }
