@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { parseHash } from './routing'
 
-test.each(['research', 'planner', 'doc', 'calendar', 'shared'])('#/%s opens its page', (name) => {
+test.each(['new', 'trip', 'research', 'planner', 'doc', 'calendar', 'shared'])('#/%s opens its page', (name) => {
   expect(parseHash(`#/${name}`)).toBe(name)
 })
 
