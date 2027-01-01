@@ -1,0 +1,14 @@
+# Dependencies, build output, environment
+node_modules/
+dist/
+.env*
+
+# Personal trip data: this repo is public, never commit these
+*.private.json
+*.tripbundle.zip
+*.trip.json
+*.docx
+*.pdf
+
+# Original brief (split into the Markdown docs)
+BRIEF.txt
