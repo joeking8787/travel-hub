@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-const PAGES = ['new', 'trip', 'research', 'planner', 'doc', 'calendar', 'shared'] as const
+const PAGES = ['new', 'trip', 'research', 'planner', 'calendar', 'shared'] as const
 export type Route = 'home' | (typeof PAGES)[number]
 
 export function parseHash(hash: string): Route {

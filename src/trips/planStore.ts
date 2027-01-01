@@ -325,3 +325,26 @@ export async function addStay(tripId: string, date: string): Promise<Change & { 
 }
 
 export const removeStay = (id: string) => changeRow('stays', id, (writer, _plan, stay) => writer.remove('stays', stay))
+
+/** Removes a stay that was opened and closed without filling anything in. */
+export const discardEmptyStay = (id: string) =>
+  changeRow('stays', id, async (writer, { attachments }, stay) => {
+    const used =
+      stay.hotelName || stay.roomDetails || stay.notes || stay.breakfastIncluded || stay.freeCancellationDeadline ||
+      attachments.some((item) => item.stayId === id)
+    if (!used) await writer.remove('stays', stay)
+  })
+
+/** Moves a card to another slot of its day. A time that belongs to a different slot is dropped. */
+export async function moveCard(id: string, slot: Slot): Promise<Change & { droppedTime: string | null }> {
+  let droppedTime: string | null = null
+  const result = await changeRow('cards', id, async (writer, _plan, card) => {
+    let place = placeIn(slot, card.exactTime)
+    if (slotOf(place) !== slot) {
+      droppedTime = card.exactTime
+      place = placeIn(slot, null)
+    }
+    await writer.update('cards', card, { ...place, exactTime: droppedTime ? null : card.exactTime })
+  })
+  return { ...result, droppedTime }
+}

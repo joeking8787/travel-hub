@@ -6,7 +6,7 @@ import { addDays } from './dates'
 import { addDemoTrip } from './demoTrip'
 import type { TripContents } from './model'
 import {
-  addCard, addDay, addPart, addStay, changeEnd, changeStart, PlanError, removeCard, removeDay, removePart, removeStay,
+  addCard, addDay, addPart, addStay, changeEnd, changeStart, discardEmptyStay, moveCard, PlanError, removeCard, removeDay, removePart, removeStay,
   updateItem, updateTrip,
 } from './planStore'
 import { createTrip, deleteTrip, readTrip } from './tripStore'
@@ -80,7 +80,7 @@ test('screenshots on a removed day or stay become unassigned', async () => {
   await addAttachments({ tripId: id, files, target: { type: 'DAY', id: last.id } })
   await addAttachments({ tripId: id, files, target: { type: 'STAY', id: stay.id } })
   const { undo } = await changeEnd(id, '2027-03-03')
-  const links = async () => (await read(id)).attachments.map((a) => [a.targetType, a.dayId, a.stayId])
+  const links = async () => (await read(id)).attachments.map((a) => [a.targetType, a.dayId, a.stayId]).sort()
   expect(await links()).toEqual([['UNASSIGNED', null, null], ['UNASSIGNED', null, null]])
   await undo()
   expect(await links()).toEqual([['DAY', last.id, null], ['STAY', null, stay.id]])
@@ -232,4 +232,32 @@ test('edits save and mark the trip as changed', async () => {
   const { trip } = await read(id)
   expect(trip.title).toBe('New')
   expect(trip.updatedAt).toBeGreaterThan(1)
+})
+
+test('choosing a slot that disagrees with the time drops the time', async () => {
+  const id = await addDemoTrip()
+  const museum = async () => (await read(id)).cards.find((c) => c.title === 'Clockwork Museum')!
+  const card = await museum()
+  expect((await moveCard(card.id, 'ACTIONS')).droppedTime).toBeNull()
+  expect(await museum()).toMatchObject({ sectionGroup: 'ACTION_NOTES', exactTime: '14:00' })
+  const { droppedTime, undo } = await moveCard(card.id, 'EVENING')
+  expect(droppedTime).toBe('14:00')
+  expect(await museum()).toMatchObject({ sectionGroup: 'PLANS_BOOKINGS', timeSlot: 'EVENING', exactTime: null })
+  await undo()
+  expect((await museum()).exactTime).toBe('14:00')
+})
+
+test('only a stay with nothing filled in is discarded', async () => {
+  const id = await week()
+  const empty = await addStay(id, '2027-03-01')
+  const noted = await addStay(id, '2027-03-01')
+  await updateItem('stays', noted.id, { notes: 'x' })
+  const pictured = await addStay(id, '2027-03-01')
+  await addAttachments({
+    tripId: id,
+    files: [{ fileName: 'a.pdf', blob: new Blob(['a'], { type: 'application/pdf' }) }],
+    target: { type: 'STAY', id: pictured.id },
+  })
+  for (const stay of [empty, noted, pictured]) await discardEmptyStay(stay.id)
+  expect((await read(id)).stays.map((s) => s.id).sort()).toEqual([noted.id, pictured.id].sort())
 })

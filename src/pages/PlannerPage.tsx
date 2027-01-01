@@ -1,0 +1,163 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Menu } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { defaultDay } from '../attachments/target'
+import { Sheet } from '../components/Sheet'
+import { DayNavigator } from '../planner/DayNavigator'
+import { dayElementId, DayView } from '../planner/DayView'
+import { perform } from '../planner/perform'
+import { StayEditor } from '../planner/StayEditor'
+import { chooseDay, passDay, showAll, useView } from '../planner/view'
+import { formatDay, localToday } from '../trips/dates'
+import type { Day, TripContents } from '../trips/model'
+import { addStay } from '../trips/planStore'
+import { getOpenTrip, readTrip } from '../trips/tripStore'
+import { EmptyPage } from './EmptyPage'
+
+function DayPills({ days, selected }: { days: Day[]; selected: Day | undefined }) {
+  const strip = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const pill = strip.current?.querySelector<HTMLElement>('[aria-current]')
+    if (pill) strip.current!.scrollTo({ left: pill.offsetLeft - strip.current!.clientWidth / 2 + pill.clientWidth / 2 })
+  }, [selected?.id, days.length])
+  return (
+    <div ref={strip} className="relative flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none] md:hidden">
+      {days.map((day, index) => (
+        <button
+          key={day.id}
+          type="button"
+          aria-label={`Day ${index + 1}: ${formatDay(day.date)}`}
+          aria-current={day === selected ? 'date' : undefined}
+          onClick={() => chooseDay(day.id)}
+          className="h-11 min-w-11 shrink-0 rounded-full border border-line px-3 text-[13px] font-semibold whitespace-nowrap text-ink-2 tabular-nums aria-[current=date]:border-brand aria-[current=date]:bg-brand aria-[current=date]:text-surface"
+        >
+          {formatDay(day.date).split(' ').slice(0, 2).join(' ')}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function ViewToggle({ all }: { all: boolean }) {
+  const style =
+    'h-11 min-w-11 cursor-pointer px-2 text-[13px] font-semibold text-ink-2 hover:bg-hover aria-pressed:bg-brand-soft aria-pressed:text-brand md:h-9 md:px-3'
+  return (
+    <div role="group" aria-label="View" className="flex shrink-0 overflow-hidden rounded-md border border-line-strong md:ml-auto">
+      <button type="button" aria-label="1-Day" aria-pressed={!all} onClick={() => showAll(false)} className={style}>
+        1<span className="hidden md:inline">-Day</span>
+      </button>
+      <button type="button" aria-label="All Days" aria-pressed={all} onClick={() => showAll(true)} className={style}>
+        All<span className="hidden md:inline"> Days</span>
+      </button>
+    </div>
+  )
+}
+
+/** Brings a chosen day into view, and in All Days keeps track of the one being read. */
+function useDayScroll(dayId: string | undefined, all: boolean, jumps: number, dayCount: number) {
+  const before = useRef({ all, jumps })
+  useEffect(() => {
+    if (!dayId) return
+    const smooth = before.current.all === all && before.current.jumps !== jumps && !matchMedia('(prefers-reduced-motion: reduce)').matches
+    before.current = { all, jumps }
+    if (all) document.getElementById(dayElementId(dayId))?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' })
+    else window.scrollTo(0, 0)
+    // Not when `dayId` alone changes: that is the person scrolling.
+  }, [all, jumps])
+
+  useEffect(() => {
+    if (!all) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const reached = entries.find((entry) => entry.isIntersecting)
+        if (reached) passDay((reached.target as HTMLElement).dataset.day!)
+      },
+      // A band just below the bars at the top.
+      { rootMargin: '-130px 0px -70% 0px' },
+    )
+    document.querySelectorAll('[data-day]').forEach((element) => observer.observe(element))
+    return () => observer.disconnect()
+  }, [all, dayCount])
+}
+
+function Planner({ plan }: { plan: TripContents }) {
+  const { trip, parts, days, stays, attachments } = plan
+  const view = useView()
+  const [choosing, setChoosing] = useState(false)
+  const [stayId, setStayId] = useState<string | null>(null)
+  const selected = days.find((day) => day.id === view.dayId) ?? defaultDay(days, localToday())
+  useDayScroll(selected?.id, view.all, view.jumps, days.length)
+  const stay = stays.find(({ id }) => id === stayId)
+  const shown = view.all ? days : selected ? [selected] : []
+
+  const openNewStay = (date: string) =>
+    void perform(async () => {
+      const added = await addStay(trip.id, date)
+      setStayId(added.id)
+      return added
+    })
+
+  return (
+    <div className={`mx-auto flex max-w-6xl md:flex-row md:gap-6 md:py-4 ${days.length > 0 ? '' : 'flex-col'}`}>
+      <h1 className="sr-only">Planner</h1>
+      <aside
+        className={`w-full shrink-0 md:sticky md:top-[72px] md:block md:max-h-[calc(100dvh-88px)] md:w-60 md:self-start md:overflow-y-auto md:rounded-lg md:border md:border-line md:bg-surface md:p-2 ${
+          days.length > 0 ? 'hidden' : 'py-4'
+        }`}
+      >
+        <DayNavigator plan={plan} selected={selected} />
+      </aside>
+      {days.length === 0 ? (
+        <p className="text-ink-2 md:py-4">Choose a start date to begin.</p>
+      ) : (
+        <div className="min-w-0 flex-1">
+          <div className="sticky top-[calc(56px+env(safe-area-inset-top))] z-5 -mx-4 flex h-13 items-center gap-2 bg-backdrop px-4 md:mx-0 md:px-0">
+            <button
+              type="button"
+              aria-label="Edit trip and days"
+              onClick={() => setChoosing(true)}
+              className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-line-strong bg-surface md:hidden"
+            >
+              <Menu aria-hidden className="size-5" />
+            </button>
+            <DayPills days={days} selected={selected} />
+            <ViewToggle all={view.all} />
+          </div>
+          <div className={`space-y-4 ${view.all ? 'pb-[60dvh]' : ''}`}>
+            {shown.map((day) => {
+              const part = parts.find((candidate) => candidate.id === day.partId)
+              const startsPart = view.all && part && days[days.indexOf(day) - 1]?.partId !== part.id
+              return (
+                <div key={day.id}>
+                  {startsPart && (
+                    <p className="mb-2 border-b-2 pb-1 font-bold wrap-anywhere" style={{ borderColor: part.color }}>
+                      {part.title}
+                      {part.subtitle && <span className="font-normal text-muted"> ({part.subtitle})</span>}
+                    </p>
+                  )}
+                  <DayView day={day} plan={plan} onOpenStay={setStayId} onAddStay={openNewStay} />
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+      {choosing && (
+        <Sheet title="Trip and days" onClose={() => setChoosing(false)}>
+          <DayNavigator plan={plan} selected={selected} onChoose={() => setChoosing(false)} />
+        </Sheet>
+      )}
+      {stay && <StayEditor key={stay.id} stay={stay} attachments={attachments} onClose={() => setStayId(null)} />}
+    </div>
+  )
+}
+
+export function PlannerPage() {
+  const plan = useLiveQuery(async () => {
+    const trip = await getOpenTrip()
+    return (trip && (await readTrip(trip.id))) ?? null
+  })
+  if (plan === undefined) return null
+  if (plan === null) return <EmptyPage title="Planner" description="Build and edit your whole itinerary, day by day." />
+  return <Planner key={plan.trip.id} plan={plan} />
+}

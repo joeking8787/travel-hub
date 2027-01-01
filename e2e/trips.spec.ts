@@ -49,8 +49,9 @@ test('creates a trip with dates and keeps it open after a reload', async ({ page
   await page.getByLabel('End date').fill('2027-05-05')
   await page.getByRole('button', { name: 'Create trip' }).click()
   await expect(page.getByRole('heading', { name: 'Mon 3 May' })).toBeVisible()
-  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(3)
   await page.reload()
+  await page.getByRole('link', { name: 'Open trip: Island week' }).click()
+  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(3)
   await expect(page.getByRole('link', { name: 'Open trip: Island week' })).toBeVisible()
 })
 
@@ -139,6 +140,7 @@ test.describe('on a phone', () => {
     await check()
     await page.getByLabel('Title').fill('Averylongtitle'.repeat(8))
     await page.getByRole('button', { name: 'Create trip' }).tap()
+    await page.getByRole('link', { name: 'Open trip:' }).tap()
     await expect(page.getByRole('button', { name: 'Delete trip' })).toBeVisible()
     await check()
     const file = await exportBackup(page, 'Text only')

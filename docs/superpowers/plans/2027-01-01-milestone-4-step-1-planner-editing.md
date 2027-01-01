@@ -29,12 +29,12 @@ Files: `src/trips/planStore.ts`, `src/planner/slots.ts` and tests
 
 Produces: `Change = { undo(): Promise<void>; backlogged: number }`; `PlanError` (message is shown to the person); `updateTrip(tripId, { title })`; `updateItem(table, id, fields)`; `changeStart(tripId, date)`; `changeEnd(tripId, date)`; `addDay(tripId, 'START' | 'END')`; `removeDay(id)`; `addPart(dayId)`; `removePart(id)`; `addCard(dayId, slot, text)`; `removeCard(id)`; `addStay(tripId, date)`; `removeStay(id)`; `parseEntry(text)`; `slotOf(card)`; `placeIn(slot, time)`; `sortCards(cards)`
 
-- [ ] Tests for each date, Day, Part, time and undo rule in the design, and the Review Focus undo lines.
-- [ ] Implement.
+- [x] Tests for each date, Day, Part, time and undo rule in the design, and the Review Focus undo lines.
+- [x] Implement.
 
 ## Task 2: Navigation and Planner page
 
 Files: `src/planner/*.tsx`, `src/pages/PlannerPage.tsx`, `src/components/{InlineText,DateField,Sheet,useDraft,navigation,TopBar,BottomNav,Toast}`, `src/attachments/CaptureLayer.tsx`, `src/{App,routing}.ts*`, `e2e/planner.spec.ts`
 
-- [ ] Browser tests, all offline: three tabs; build a trip from nothing; rapid entry; inline edits survive reload; stays; All Days; each remaining Review Focus line; 44px and no overflow at 360px.
-- [ ] Implement.
+- [x] Browser tests, all offline: three tabs; build a trip from nothing; rapid entry; inline edits survive reload; stays; All Days; each remaining Review Focus line; 44px and no overflow at 360px.
+- [x] Implement.

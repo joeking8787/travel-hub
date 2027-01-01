@@ -12,6 +12,7 @@ Implements milestone 4 of `SPEC.md` §PART 6, `WORKFLOWS.md` §3.3 Page 2 and `M
 
 **Rules the docs leave open (builder's calls)**
 - Times: 05:00–11:59 Morning, 12:00–16:59 Afternoon, 17:00–20:59 Evening, 21:00–04:59 Supper / Night. A time before 05:00 typed under Morning stays in Morning.
+- Choosing a slot by hand wins over the time: moving a 14:00 card to Evening drops the time, and the toast says so.
 - Transit and Day Actions keep their own slot whatever the time.
 - Text being typed is saved on `Enter`, on leaving the field, or if the window closes. `Esc` cancels.
 - A stay may cover the night of the last day. Changing check-in past check-out keeps the number of nights.
