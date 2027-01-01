@@ -39,7 +39,7 @@ test('works with the site down, including opening a page directly', async ({ pag
   await site.stop()
 
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Plan a trip' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Where to next?' })).toBeVisible()
   await expect(page.getByText('Offline Ready ✓')).toBeVisible()
 
   const fresh = await context.newPage()
@@ -120,7 +120,7 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('listitem')).toBeVisible()
     for (const hash of ['#/shared', '#/']) {
       await page.goto(site.url + hash)
-      await expect(page.getByRole('heading')).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       for (const control of await page.locator('a:visible, button:visible').all()) {
         const box = (await control.boundingBox())!
         expect(Math.min(box.width, box.height), await control.innerText()).toBeGreaterThanOrEqual(44)

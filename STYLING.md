@@ -32,7 +32,8 @@
   - The other dark tokens are in `src/index.css`.
 - **Backdrop Texture:** Three soft pools of light (`--glow-1` to `--glow-3`) and a fine grain (`--grain-opacity`), painted once behind the page on `body::before` and `body::after`. It is CSS and an inline SVG, so nothing is downloaded, and nothing in it moves.
   - Cards, windows, sticky headings and trays stay opaque. Only page-level headings and short lines sit on the texture.
-  - It is gone on paper, and when the device asks for reduced transparency, more contrast or forced colors.
+  - Trip covers on the landing page are a gradient of the trip's first two part colors, never a picture.
+  - The texture is gone on paper, and when the device asks for reduced transparency, more contrast or forced colors.
 - **New Colors:** Add a token in `src/index.css` first, with light and dark values. Never put a hex in a component.
 - **Fixed Overlay Colors:** Toasts, the lightbox and window backdrops use the `overlay` tokens, which are dark in both modes.
 

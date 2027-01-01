@@ -146,7 +146,7 @@ test('a second device gets the trips, and a conflict asks which copy to keep', a
   await open(other, site.url)
   await pill(other, 'Connect Drive').tap()
   await other.getByRole('dialog').getByRole('button', { name: 'Connect Drive' }).tap()
-  await other.getByRole('button', { name: /^Demo Trip 1|^Demo Trip.*changed/ }).tap()
+  await other.getByRole('button', { name: 'Demo Trip', exact: true }).tap()
   await expect(other.getByRole('main').locator('img')).toHaveCount(3)
   await expect(pill(other, 'Synced ✓')).toBeVisible()
   expect(await other.evaluate(() => document.documentElement.scrollWidth)).toBe(360)

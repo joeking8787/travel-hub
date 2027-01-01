@@ -96,7 +96,7 @@ test('the readiness strip lists what to do and follows the plan', async ({ page 
 
 test('a trip without dates says where to add them', async ({ page }) => {
   await page.getByRole('link', { name: 'Travel Planner: all trips' }).click()
-  await page.getByRole('button', { name: 'Create New Trip' }).click()
+  await page.getByRole('button', { name: 'New Trip' }).click()
   await page.getByLabel('Title').fill('Someday')
   await page.getByRole('button', { name: 'Create trip' }).click()
   await expect(page.getByText('Choose a start date')).toBeVisible()
