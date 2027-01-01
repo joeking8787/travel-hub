@@ -24,6 +24,7 @@ Because the compiled site is hosted on a **public** GitHub Pages URL:
 - **Framework:** React 18+ with TypeScript + Vite
 - **Styling:** Tailwind CSS (compiled locally—NO external CDN)
 - **Icons:** `lucide-react` (bundled locally—NO external icon CDN)
+- **Research note text:** CodeMirror's core packages (bundled locally), as plain text with checkboxes and badges
 - **Fonts:** Native system UI font stack (NO Google Fonts `<link>` tags)
 - **Local Database:** **IndexedDB** via `Dexie.js` (`dexie` + `dexie-react-hooks`). Do NOT use `localStorage` for trip data or screenshots.
 - **Offline Caching:** `vite-plugin-pwa` (Workbox):
@@ -60,7 +61,7 @@ Because the compiled site is hosted on a **public** GitHub Pages URL:
   - `bookingStatus`: `'NONE' | 'NOT_BOOKED' | 'BOOKED' | 'BUY_AT_VENUE' | 'PRE_ORDERED'`
   - `isCompleted`: `boolean`, `order`
 - **`researchNotes` (Pre-Trip Research Scratchpads):**
-  - `id`, `tripId`, `title`, `partId` (`string | null`), `linkedDayId` (`string | null`), `tags` (`string[]`), `content` (`string`, auto-saved), `isPinned` (`boolean`), `updatedAt`, `order`
+  - `id`, `tripId`, `title`, `partId` (`string | null`), `linkedDayId` (`string | null`), `tags` (`string[]`), `content` (`string`, auto-saved), `promotions` (`{ line, cardId }[]`, the cards made from its lines), `isPinned` (`boolean`), `updatedAt`, `order`
 - **`attachments` (Screenshots, Maps, Timetables, QR Tickets):**
   - `id`, `tripId`, `fileName`, `mimeType`, `blob` (`Blob`), `thumbnailBlob` (`Blob | null`), `caption`, `targetType` (`'DAY' | 'CARD' | 'STAY' | 'RESEARCH' | 'UNASSIGNED'`), `dayId`, `cardId`, `stayId`, `researchNoteId`, `createdAt`
 - **`settings`:** `key`, `value` (which trip is open)

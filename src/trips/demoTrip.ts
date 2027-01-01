@@ -150,12 +150,14 @@ export function buildDemoTrip(now: Date): TripContents {
     researchNotes: [
       {
         id: 'demo-note-1', tripId: TRIP_ID, title: 'Getting around', partId: 'demo-part-1', linkedDayId: 'demo-day-1',
-        tags: ['Transit'], content: '- Buy a transit card at the airport\n- Last tram leaves at 23:40\n[] Check the train timetable',
+        tags: ['Transit'], content: '- Buy a transit card at the airport\n- Last tram leaves at 23:40\n[] Check the train timetable\n- Arrange luggage forwarding',
+        promotions: [{ line: 3, cardId: cardId('Arrange luggage forwarding') }],
         isPinned: true, updatedAt: createdAt, order: 0,
       },
       {
         id: 'demo-note-2', tripId: TRIP_ID, title: 'Mossgate ideas', partId: 'demo-part-2', linkedDayId: null,
         tags: ['Food', 'Walks'], content: '- Mountain vegetable lunch\n- Waterfall is best before noon',
+        promotions: [],
         isPinned: false, updatedAt: createdAt, order: 1,
       },
     ],

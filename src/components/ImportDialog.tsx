@@ -22,7 +22,7 @@ export function ImportDialog({ backup, existing, onChoose, onCancel }: Props) {
       ref={dialog}
       aria-labelledby="import-title"
       onClose={onCancel}
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-line bg-surface p-5 text-ink shadow-lg backdrop:bg-ink/50"
+      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-line bg-surface p-5 text-ink shadow-lg backdrop:bg-overlay/60"
     >
       <h2 id="import-title" className="text-[18px] font-semibold wrap-anywhere">
         {confirming ? `Replace “${existing.title}”?` : `“${existing.title}” is already on this device`}

@@ -29,7 +29,7 @@ export function Sheet({ title, onClose, capture, side = false, children }: Props
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) dialog.current?.close() // the backdrop
       }}
-      className={`mx-auto mt-auto mb-0 max-h-[85dvh] w-full max-w-full overflow-y-auto rounded-t-xl border border-line bg-surface text-ink shadow-lg backdrop:bg-ink/50 ${side ? SIDE : MIDDLE}`}
+      className={`mx-auto mt-auto mb-0 max-h-[85dvh] w-full max-w-full overflow-y-auto rounded-t-xl border border-line bg-surface text-ink shadow-lg backdrop:bg-overlay/60 ${side ? SIDE : MIDDLE}`}
     >
       <div className="p-4 pb-[calc(16px+env(safe-area-inset-bottom))]">
         <div className="flex items-center justify-between gap-2">

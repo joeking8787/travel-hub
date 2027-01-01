@@ -60,6 +60,16 @@ export function formatRange(start: string, end: string): string {
   return `${first} – ${long(end)}`
 }
 
+/** `just now`, `5m ago`, `3h ago`, `2d ago`, or the date after a week. */
+export function formatAgo(time: number, now = Date.now()): string {
+  const minutes = Math.floor((now - time) / 60_000)
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return `${minutes}m ago`
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)}h ago`
+  const days = Math.floor(minutes / (24 * 60))
+  return days < 7 ? `${days}d ago` : formatShortDay(localToday(new Date(time)))
+}
+
 /** `1 Jan 2027, 14:02`, in the device's own time zone. */
 export const formatTimestamp = (time: number) =>
   new Date(time).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })

@@ -85,7 +85,7 @@ async function repair(tripId: string, writer: Writer) {
 }
 
 /** Makes one change to a trip, all or nothing. */
-async function change(tripId: string, work: (writer: Writer, plan: TripContents) => Promise<void>): Promise<Change> {
+export async function change(tripId: string, work: (writer: Writer, plan: TripContents) => Promise<void>): Promise<Change> {
   const writer = new Writer()
   const inTransaction = (action: () => Promise<void>) =>
     db.transaction('rw', Object.values(TABLES), async () => {
@@ -110,7 +110,7 @@ async function change(tripId: string, work: (writer: Writer, plan: TripContents)
 }
 
 /** Makes one change to the trip a row belongs to. */
-async function changeRow<T extends Exclude<TableName, 'trips'>>(
+export async function changeRow<T extends Exclude<TableName, 'trips'>>(
   name: T,
   id: string,
   work: (writer: Writer, plan: TripContents, row: Row<T>) => Promise<void>,
@@ -291,7 +291,7 @@ const CATEGORY: Partial<Record<Slot, Card['category']>> = { TRANSIT: 'TRANSIT', 
 const nextOrder = (cards: Card[]) => Math.max(-1, ...cards.map((card) => card.order)) + 1
 
 /** A card made from what was typed, for the end of a slot. Without a day it goes to the backlog. */
-function newCard({ trip, cards }: TripContents, dayId: string | null, slot: Slot, text: string): Card {
+export function newCard({ trip, cards }: TripContents, dayId: string | null, slot: Slot, text: string): Card {
   const { exactTime, title } = parseEntry(text)
   return {
     id: crypto.randomUUID(),

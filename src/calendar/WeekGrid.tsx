@@ -51,7 +51,7 @@ export function WeekGrid({ week, plan, today, onOpen }: Props) {
         const day = dayOn(plan.days, date)
         if (!day) {
           return (
-            <div key={date} className="min-h-32 bg-drawer p-1.5 opacity-60">
+            <div key={date} className="min-h-32 bg-backdrop p-1.5 text-muted">
               <span className="flex items-start">
                 <DateLabel date={date} today={today} />
               </span>

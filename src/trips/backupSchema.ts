@@ -23,6 +23,8 @@ const time = where<string>((v) => typeof v === 'string' && /^([01]\d|2[0-3]):[0-
 const fileType = where<string>((v) => typeof v === 'string' && isSupportedType(v))
 const oneOf = <T extends string>(options: readonly T[]) => where<T>((v) => options.includes(v as T))
 const nullable = <T>(check: Check<T>): Check<T | null> => (value) => (value === null ? null : check(value))
+/** For a field that older backups do not have. */
+const added = <T>(check: Check<T>, before: T): Check<T> => (value) => (value === undefined ? before : check(value))
 const list = <T>(check: Check<T>): Check<T[]> => (value) => where<unknown[]>(Array.isArray)(value).map(check)
 const object = <T>(fields: { [K in keyof T]-?: Check<T[K]> }): Check<T> => (value) => {
   const source = where<Record<string, unknown>>((v) => typeof v === 'object' && v !== null)(value)
@@ -74,6 +76,7 @@ export const parseBackupJson = object<BackupJson>({
   researchNotes: list(
     object<ResearchNote>({
       id, tripId: id, title: text, partId: nullable(id), linkedDayId: nullable(id), tags: list(text), content: text,
+      promotions: added(list(object<ResearchNote['promotions'][number]>({ line: number, cardId: id })), []),
       isPinned: flag, updatedAt: timestamp, order: number,
     }),
   ),

@@ -1,9 +1,9 @@
 import { BottomNav } from './components/BottomNav'
 import { TopBar } from './components/TopBar'
 import { CalendarPage } from './pages/CalendarPage'
-import { EmptyPage } from './pages/EmptyPage'
 import { NewTripPage } from './pages/NewTripPage'
 import { PlannerPage } from './pages/PlannerPage'
+import { ResearchPage } from './pages/ResearchPage'
 import { SharedPage } from './pages/SharedPage'
 import { TripPage } from './pages/TripPage'
 import { WelcomePage } from './pages/WelcomePage'
@@ -20,7 +20,7 @@ function Page({ route }: { route: Route }) {
     case 'trip':
       return <TripPage />
     case 'research':
-      return <EmptyPage title="Research" description="Collect notes and screenshots before you plan." />
+      return <ResearchPage />
     case 'planner':
       return <PlannerPage />
     case 'calendar':

@@ -2,6 +2,7 @@ import { useDndContext } from '@dnd-kit/core'
 import { ChevronDown, ChevronUp, Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { FILTER_CHIP } from '../components/buttons'
 import type { Card, Day, TripContents } from '../trips/model'
 import { addToBacklog } from '../trips/planStore'
 import { CardRow } from './CardRow'
@@ -97,7 +98,7 @@ export function Backlog({ plan, selected }: { plan: TripContents; selected: Day 
                 title={option.short && option.label}
                 aria-pressed={option === filter}
                 onClick={() => setFilter(option)}
-                className="h-11 min-w-11 cursor-pointer rounded-full border border-line bg-surface px-3 text-[12px] font-semibold text-ink-2 hover:bg-hover aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-surface lg:h-7 lg:min-w-7 lg:px-2.5"
+                className={FILTER_CHIP}
               >
                 {option.short ?? option.label}
               </button>

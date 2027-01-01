@@ -38,7 +38,7 @@ function setAreas(next: symbol[]) {
   listeners.forEach((listener) => listener())
 }
 
-const ACTION = 'h-11 min-w-11 shrink-0 cursor-pointer rounded-md px-3 font-semibold text-brand-line hover:text-surface'
+const ACTION = 'h-11 min-w-11 shrink-0 cursor-pointer rounded-md px-3 font-semibold text-overlay-action hover:text-on-overlay'
 
 /** `atTop` keeps clear of controls at the bottom of a full-screen view. */
 export function ToastArea({ atTop = false }: { atTop?: boolean }) {
@@ -64,7 +64,7 @@ export function ToastArea({ atTop = false }: { atTop?: boolean }) {
       }`}
     >
       {toast && (
-        <div className="pointer-events-auto flex min-h-11 max-w-full items-center gap-2 rounded-lg border border-surface/25 bg-ink pl-4 text-surface shadow-lg">
+        <div className="pointer-events-auto flex min-h-11 max-w-full items-center gap-2 rounded-lg border border-on-overlay/25 bg-overlay pl-4 text-on-overlay shadow-lg">
           <span className="line-clamp-2 min-w-0 py-2 pr-2 wrap-anywhere">{toast.message}</span>
           {toast.onChange && (
             <button

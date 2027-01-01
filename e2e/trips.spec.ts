@@ -145,7 +145,7 @@ test.describe('on a phone', () => {
     await check()
     const file = await exportBackup(page, 'Text only')
     await page.getByRole('link', { name: 'Research' }).tap()
-    await expect(page.getByText('later update')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'New Research Note' })).toBeVisible()
     await check()
     await goHome(page)
     await importFile(page, file)

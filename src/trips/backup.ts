@@ -88,6 +88,7 @@ function repairLinks(contents: TripContents): TripContents {
       ...note,
       partId: keep(parts, note.partId),
       linkedDayId: keep(days, note.linkedDayId),
+      promotions: note.promotions.filter(({ cardId }) => cards.has(cardId)),
     })),
     attachments: contents.attachments.map((attachment): Attachment => {
       const links = {
@@ -186,6 +187,7 @@ function copyOf(contents: TripContents): TripContents {
     cards: contents.cards.map((row) => ({ ...own(row), dayId: link(row.dayId) })),
     researchNotes: contents.researchNotes.map((row) => ({
       ...own(row), partId: link(row.partId), linkedDayId: link(row.linkedDayId),
+      promotions: row.promotions.map(({ line, cardId }) => ({ line, cardId: renew(cardId) })),
     })),
     attachments: contents.attachments.map((row) => ({
       ...own(row), dayId: link(row.dayId), cardId: link(row.cardId), stayId: link(row.stayId),

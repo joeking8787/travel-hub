@@ -11,9 +11,9 @@ import { targetOf } from './target'
 import { ZoomStage } from './ZoomStage'
 
 const BUTTON =
-  'flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-md px-3 font-semibold text-surface hover:bg-surface/15'
+  'flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-md px-3 font-semibold text-on-overlay hover:bg-on-overlay/15'
 const ARROW =
-  'absolute top-1/2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-ink/80 text-surface hover:bg-ink'
+  'absolute top-1/2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-overlay/80 text-on-overlay hover:bg-overlay'
 
 function Viewed({ attachment }: { attachment: Attachment }) {
   const [url, setUrl] = useState<string>()
@@ -32,7 +32,7 @@ function Viewed({ attachment }: { attachment: Attachment }) {
   }
   const isPdf = mimeType === 'application/pdf'
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-16 text-center text-surface">
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-16 text-center text-on-overlay">
       <FileText aria-hidden className="size-16 opacity-70" />
       <p className="max-w-full font-medium wrap-anywhere">{fileName}</p>
       {!isPdf && <p className="text-[13px] opacity-80">This browser can’t show this image, but the file is safe.</p>}
@@ -64,7 +64,7 @@ function CaptionField({ attachment }: { attachment: Attachment }) {
         })
       }}
       onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
-      className="h-11 w-full min-w-0 rounded-md border border-surface/30 bg-transparent px-3 text-surface placeholder:text-surface/60 sm:flex-1"
+      className="h-11 w-full min-w-0 rounded-md border border-on-overlay/30 bg-transparent px-3 text-on-overlay placeholder:text-on-overlay/60 sm:flex-1"
     />
   )
 }
@@ -109,7 +109,7 @@ export function Lightbox({ ids, startId }: { ids: string[]; startId: string }) {
       ref={dialog}
       aria-label="Screenshot viewer"
       onClose={closeViewer}
-      className="m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 text-surface backdrop:bg-[rgba(9,13,22,0.92)] backdrop:backdrop-blur-sm"
+      className="m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 text-on-overlay backdrop:bg-[rgba(9,13,22,0.92)] backdrop:backdrop-blur-sm"
     >
       {current && (
         <div className="flex h-full flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
