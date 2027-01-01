@@ -27,7 +27,7 @@ function DayPill({ day, number, selected }: { day: Day; number: number; selected
       aria-label={`Day ${number}: ${formatDay(day.date)}`}
       aria-current={selected ? 'date' : undefined}
       onClick={() => chooseDay(day.id)}
-      className="h-11 min-w-11 shrink-0 rounded-full border border-line px-3 text-[13px] font-semibold whitespace-nowrap text-ink-2 tabular-nums aria-[current=date]:border-brand aria-[current=date]:bg-brand aria-[current=date]:text-surface"
+      className="h-11 min-w-11 shrink-0 rounded-full border border-line px-3 text-[13px] font-semibold whitespace-nowrap text-ink-2 tabular-nums aria-[current=date]:border-accent aria-[current=date]:bg-accent aria-[current=date]:text-on-accent"
     >
       {formatDay(day.date).split(' ').slice(0, 2).join(' ')}
     </button>

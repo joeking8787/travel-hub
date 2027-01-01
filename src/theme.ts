@@ -4,7 +4,7 @@ export type Theme = 'dark' | 'light'
 
 // index.html reads the same key before the first paint. It is a setting of this device, not trip data.
 const KEY = 'theme'
-const BAR_COLORS = { dark: '#111827', light: '#ffffff' }
+const BAR_COLORS = { dark: '#0E1626', light: '#ffffff' }
 const listeners = new Set<() => void>()
 
 const current = (): Theme => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')

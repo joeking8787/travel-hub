@@ -14,7 +14,7 @@ export function TopBar({ route }: { route: Route }) {
   const sharedCount = useLiveQuery(() => db.sharedInbox.count(), [], 0)
   const trip = useLiveQuery(getOpenTrip)
   return (
-    <header className="sticky top-0 z-10 border-b border-line bg-surface pt-[env(safe-area-inset-top)] print:hidden">
+    <header className="sticky top-0 z-10 border-b border-line bg-bar pt-[env(safe-area-inset-top)] print:hidden">
       <div className="flex h-14 items-center gap-2 px-3 md:px-4">
         <a
           href="#/"
