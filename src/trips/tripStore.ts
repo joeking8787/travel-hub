@@ -1,4 +1,5 @@
 import { db } from '../db'
+import { notAnEdit } from '../sync/edits'
 import { checkTripDates, datesBetween, formatRange } from './dates'
 import type { Trip, TripContents } from './model'
 
@@ -19,6 +20,13 @@ export function readTrip(id: string): Promise<TripContents | undefined> {
       researchNotes: await db.researchNotes.where(mine).sortBy('order'),
       attachments: await db.attachments.where(mine).sortBy('createdAt'),
     }
+  })
+}
+
+export function readAllTrips(): Promise<TripContents[]> {
+  return db.transaction('r', TRIP_TABLES, async () => {
+    const ids = await db.trips.toCollection().primaryKeys()
+    return (await Promise.all(ids.map(readTrip))).filter((contents) => contents !== undefined)
   })
 }
 
@@ -45,6 +53,20 @@ export async function replaceTrip(contents: TripContents): Promise<void> {
   await db.transaction('rw', TRIP_TABLES, async () => {
     await removeRows(contents.trip.id)
     await addTrip(contents)
+  })
+}
+
+/**
+ * Swaps every stored trip for these. If anything fails, all stored trips are left as they were.
+ * `check` runs once nothing else can change them, and may throw to call the swap off.
+ */
+export async function replaceAllTrips(trips: TripContents[], check: () => void): Promise<void> {
+  await db.transaction('rw', TRIP_TABLES, async () => {
+    notAnEdit()
+    await db.trips.count() // waits for changes already on their way
+    check()
+    for (const table of TRIP_TABLES) await table.clear()
+    for (const contents of trips) await addTrip(contents)
   })
 }
 

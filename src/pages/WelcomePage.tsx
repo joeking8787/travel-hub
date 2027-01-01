@@ -11,6 +11,7 @@ import { BackupError, importBackup, readBackup, type Backup } from '../trips/bac
 import { formatTimestamp } from '../trips/dates'
 import { addDemoTrip } from '../trips/demoTrip'
 import type { Trip } from '../trips/model'
+import { driveConfigured } from '../sync/driveSync'
 import { openTrip } from '../trips/tripStore'
 
 export function WelcomePage() {
@@ -86,7 +87,10 @@ export function WelcomePage() {
         </span>
       </div>
       <p className="mt-2 text-ink-2">
-        Your trips and screenshots stay in this browser, on this device. Nothing is uploaded.
+        Your trips and screenshots stay in this browser, on this device.{' '}
+        {driveConfigured
+          ? 'Nothing is uploaded unless you connect your Google Drive.'
+          : 'Nothing is uploaded.'}
       </p>
       <ErrorMessage>{error}</ErrorMessage>
 

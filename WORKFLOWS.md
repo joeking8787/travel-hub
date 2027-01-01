@@ -14,6 +14,7 @@
 5. **Logical Left-to-Right Funnel:** `Research` → `Planner` → `Calendar`.
 6. **One Place to Edit the Itinerary:** Trip details, Parts, Days, Stays and Cards are edited only in `Planner`. (`[→ Promote]` in `Research` can create a Card, which is then edited in `Planner`.) `Calendar` and the printout are read-only views of the same data.
 7. **Navigation:** Desktop top bar: `Research` | `Planner` | `Calendar`, plus a `[📄 Print]` utility button in the header. Android bottom bar: `Research` | `Planner` | `Calendar` | `[+ Capture]`, with `[📄]` in the top header.
+8. **Google Drive Pill:** In the top bar: `Offline`, `Connect Drive`, `Syncing...`, `Synced ✓`, `Reconnect Drive`, `Choose version` or `Sync failed`. Narrow screens show only its icon, which opens the sync menu.
 
 ### 3.2 Universal Screenshot Capture Loop (PC `Ctrl+V` & Android `📷`)
 1. **Windows Contextual `Ctrl+V` (1 Step):** When focused/hovering inside a specific Day, Card, Stay, or Research Note, pressing `Ctrl+V` saves the clipboard image directly to that target in IndexedDB, renders its thumbnail immediately, and shows a toast (`"Attached to Thu 14 Jan • Card [Change Target]"`).

@@ -9,6 +9,7 @@ import { TripPage } from './pages/TripPage'
 import { WelcomePage } from './pages/WelcomePage'
 import { useRoute, type Route } from './routing'
 import { CaptureLayer } from './attachments/CaptureLayer'
+import { ConflictDialog } from './sync/ConflictDialog'
 import { PrintLayer } from './print/PrintLayer'
 
 function Page({ route }: { route: Route }) {
@@ -41,6 +42,7 @@ export function App() {
       <BottomNav route={route} />
       <CaptureLayer />
       <PrintLayer />
+      <ConflictDialog />
     </>
   )
 }
