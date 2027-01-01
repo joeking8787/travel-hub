@@ -5,11 +5,48 @@ import {
 } from './model'
 
 /** Returns the value if it is valid and throws otherwise. Unknown object fields are dropped. */
-type Check<T> = (value: unknown) => T
+export type Check<T> = (value: unknown) => T
+
+/** A value that failed a check, with where it was: `['cards', 12, 'exactTime']`. */
+export class FieldError extends TypeError {
+  readonly problem: string
+  readonly path: (string | number)[]
+  /** The title, name or date of items on the path, by their place in it, so the user can find them. */
+  readonly labels: Record<number, string>
+
+  constructor(problem: string, path: (string | number)[] = [], labels: Record<number, string> = {}) {
+    super(`${path.join('.')}: ${problem}`)
+    this.problem = problem
+    this.path = path
+    this.labels = labels
+  }
+
+  /** The same error one level further out. */
+  within(key: string | number, label?: string): FieldError {
+    const labels = Object.fromEntries(Object.entries(this.labels).map(([at, text]) => [Number(at) + 1, text]))
+    if (label) labels[0] = label
+    return new FieldError(this.problem, [key, ...this.path], labels)
+  }
+}
+
+/** Shows a value in an error message without letting a long one take over. */
+export function shown(value: unknown): string {
+  if (value === undefined) return 'nothing'
+  const text = typeof value === 'string' ? `“${value}”` : JSON.stringify(value)
+  return text.length > 60 ? `${text.slice(0, 57)}…` : text
+}
+
+/** A short name for a row, from whichever of these fields it has. */
+export function labelOf(row: unknown): string | undefined {
+  if (typeof row !== 'object' || row === null) return undefined
+  const source = row as Record<string, unknown>
+  const found = [source.title, source.hotelName, source.name, source.fileName, source.routeLabel, source.date].find((v) => typeof v === 'string' && v)
+  return found === undefined ? undefined : String(found)
+}
 
 function where<T>(test: (value: unknown) => boolean): Check<T> {
   return (value) => {
-    if (!test(value)) throw new TypeError(`Unexpected value: ${JSON.stringify(value)?.slice(0, 80)}`)
+    if (!test(value)) throw new FieldError(value === undefined ? 'is missing' : `has ${shown(value)}, which isn’t valid here`)
     return value as T
   }
 }
@@ -25,11 +62,24 @@ const oneOf = <T extends string>(options: readonly T[]) => where<T>((v) => optio
 const nullable = <T>(check: Check<T>): Check<T | null> => (value) => (value === null ? null : check(value))
 /** For a field that older backups do not have. */
 const added = <T>(check: Check<T>, before: T): Check<T> => (value) => (value === undefined ? before : check(value))
-const list = <T>(check: Check<T>): Check<T[]> => (value) => where<unknown[]>(Array.isArray)(value).map(check)
+const list = <T>(check: Check<T>): Check<T[]> => (value) =>
+  where<unknown[]>(Array.isArray)(value).map((item, index) => {
+    try {
+      return check(item)
+    } catch (error) {
+      throw error instanceof FieldError ? error.within(index, labelOf(item)) : error
+    }
+  })
 const object = <T>(fields: { [K in keyof T]-?: Check<T[K]> }): Check<T> => (value) => {
   const source = where<Record<string, unknown>>((v) => typeof v === 'object' && v !== null)(value)
   return Object.fromEntries(
-    Object.entries<Check<unknown>>(fields).map(([key, check]) => [key, check(source[key])]),
+    Object.entries<Check<unknown>>(fields).map(([key, check]) => {
+      try {
+        return [key, check(source[key])]
+      } catch (error) {
+        throw error instanceof FieldError ? error.within(key) : error
+      }
+    }),
   ) as T
 }
 
@@ -88,3 +138,28 @@ export const parseBackupJson = object<BackupJson>({
     }),
   ),
 })
+
+const ITEM_NAMES: Record<string, string> = {
+  parts: 'Part', days: 'Day', stays: 'Stay', cards: 'Card', researchNotes: 'Research note', attachments: 'Screenshot',
+  promotions: 'promotion', routeBreadcrumbs: 'route stop', tags: 'tag',
+}
+
+/** Says in plain words which item and field a check refused, such as `Card 13 (“Lunch”), “date” is missing`. */
+export function describeFieldError({ path, labels, problem }: FieldError): string {
+  const places: string[] = []
+  for (let at = 0; at < path.length; at++) {
+    const key = path[at]
+    const next = path[at + 1]
+    if (typeof key === 'string' && typeof next === 'number') {
+      const label = labels[at + 1]
+      places.push(`${ITEM_NAMES[key] ?? key} ${next + 1}${label ? ` (${shown(label)})` : ''}`)
+      at++
+    } else if (key === 'trip' && at < path.length - 1) {
+      places.push('The trip')
+    } else {
+      places.push(typeof key === 'number' ? `item ${key + 1}` : `“${key}”`)
+    }
+  }
+  const sentence = places.length ? `${places.join(', ')} ${problem}` : `The file ${problem}`
+  return sentence[0].toUpperCase() + sentence.slice(1)
+}

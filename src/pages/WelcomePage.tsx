@@ -64,7 +64,7 @@ export function WelcomePage() {
     { label: 'Create New Trip', hint: 'Start with an empty itinerary.', icon: Plus, onClick: () => navigate('new') },
     {
       label: 'Import Trip Bundle',
-      hint: 'Open a backup from another device.',
+      hint: 'Open a backup, or a trip saved as JSON (.json or .txt).',
       icon: FolderInput,
       onClick: () => fileInput.current?.click(),
     },
@@ -141,7 +141,7 @@ export function WelcomePage() {
         type="file"
         hidden
         aria-label="Trip backup file"
-        accept=".zip,.json,application/zip,application/x-zip-compressed,application/json"
+        accept=".zip,.json,.txt,application/zip,application/x-zip-compressed,application/json,text/plain"
         onChange={chooseFile}
       />
 

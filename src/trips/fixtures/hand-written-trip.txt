@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "exportedAt": "2030-05-01T09:00:00.000Z",
+  "trip": {
+    "id": "sample-trip",
+    "title": "Sample Coast Trip",
+    "dateRangeLabel": "Jun 3 – 5, 2030",
+    "startDate": "2030-06-03",
+    "endDate": "2030-06-05",
+    "routeBreadcrumbs": ["Larkspur", "Mossgate"],
+    "updatedAt": 1904029200000
+  },
+  "parts": [
+    { "id": "sample-part-1", "tripId": "sample-trip", "order": 0, "title": "PART 1: LARKSPUR", "subtitle": "2 Nights", "color": "#4338CA" }
+  ],
+  "days": [
+    { "id": "sample-day-1", "tripId": "sample-trip", "partId": "sample-part-1", "date": "2030-06-03", "endDate": null, "routeLabel": "Arrive in Larkspur", "order": 0 },
+    { "id": "sample-day-2", "tripId": "sample-trip", "partId": "sample-part-1", "date": "2030-06-04", "endDate": null, "routeLabel": "Larkspur", "order": 1 },
+    { "id": "sample-day-3", "tripId": "sample-trip", "partId": "sample-part-1", "date": "2030-06-05", "endDate": null, "routeLabel": "Larkspur → Mossgate", "order": 2 }
+  ],
+  "stays": [
+    { "id": "sample-stay-1", "tripId": "sample-trip", "hotelName": "Harbour Lantern Inn", "roomDetails": "Family room", "checkInDate": "2030-06-03", "checkOutDate": "2030-06-05", "breakfastIncluded": true, "freeCancellationDeadline": "2030-05-20", "notes": "" }
+  ],
+  "cards": [
+    { "id": "sample-card-1", "tripId": "sample-trip", "locationState": "SCHEDULED", "dayId": "sample-day-1", "sectionGroup": "TRANSIT", "timeSlot": "AFTERNOON", "exactTime": "13:50 → 19:05", "category": "TRANSIT", "title": "Fly to Larkspur", "subtitleOrNotes": "Lands 19:05", "bookingStatus": "BOOKED", "isCompleted": false, "order": 0 },
+    { "id": "sample-card-2", "tripId": "sample-trip", "locationState": "SCHEDULED", "dayId": "sample-day-2", "sectionGroup": "TRANSIT", "timeSlot": "MORNING", "exactTime": "10:30 → 12:24", "category": "TRANSIT", "title": "Coast train", "subtitleOrNotes": "Car 3", "bookingStatus": "BOOKED", "isCompleted": false, "order": 0 },
+    { "id": "sample-card-3", "tripId": "sample-trip", "locationState": "SCHEDULED", "dayId": "sample-day-2", "sectionGroup": "PLANS_BOOKINGS", "timeSlot": "EVENING", "exactTime": "18:30", "category": "FOOD", "title": "Dumplings at Lantern Lane", "subtitleOrNotes": "Cash only", "bookingStatus": "NONE", "isCompleted": false, "order": 1 },
+    { "id": "sample-card-4", "tripId": "sample-trip", "locationState": "SCHEDULED", "dayId": "sample-day-3", "sectionGroup": "ACTION_NOTES", "timeSlot": "ANYTIME", "exactTime": null, "category": "TODO", "title": "Send bags ahead to Mossgate", "subtitleOrNotes": "", "bookingStatus": "NOT_BOOKED", "isCompleted": false, "order": 0 }
+  ],
+  "researchNotes": [
+    { "id": "sample-note-1", "tripId": "sample-trip", "title": "Getting around", "partId": "sample-part-1", "linkedDayId": "sample-day-1", "tags": ["transit"], "content": "Day passes are sold at the station.", "isPinned": false, "updatedAt": 1904029200000, "order": 0 }
+  ],
+  "attachments": []
+}

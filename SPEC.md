@@ -69,7 +69,7 @@ Because the compiled site is hosted on a **public** GitHub Pages URL:
 ---
 
 ## PART 6: BACKUP & IMPLEMENTATION MILESTONES
-- **Portable Backups:** Export/Import `.tripbundle.zip` (`trip.json` + `/screenshots/*`) and text-only `.trip.json`, with `"Import as New"` or `"Replace Existing"` modes + subtle *"Last backup"* indicator.
+- **Portable Backups:** Export/Import `.tripbundle.zip` (`trip.json` + `/screenshots/*`) and text-only `.trip.json` (hand-written or AI-made trips in JSON, `.json` or `.txt`, import too: see `docs/import-format.md`), with `"Import as New"` or `"Replace Existing"` modes + subtle *"Last backup"* indicator.
 - **PDF Backup:** `[📄 Print]` opens the browser's own print window with the full itinerary, styled by `@media print`. There is no separate preview screen, and the PDF cannot be re-imported.
 - **Milestones for Claude Code:**
   1. **Foundation:** Vite + React + TS + Tailwind + `lucide-react` + `Dexie` + `vite-plugin-pwa` (including `share_target`, `base: './'`, zero CDNs, `.github/workflows/deploy.yml`).

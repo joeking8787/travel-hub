@@ -8,6 +8,9 @@ export const BOOKING_STATUSES = ['NONE', 'NOT_BOOKED', 'BOOKED', 'BUY_AT_VENUE',
 export const TARGET_TYPES = ['DAY', 'CARD', 'STAY', 'RESEARCH', 'UNASSIGNED'] as const
 export const BACKUP_KINDS = ['FULL', 'TEXT'] as const
 
+/** The colours new parts take in turn. */
+export const PART_COLORS = ['#4338CA', '#0D9488', '#EA580C', '#7C3AED', '#0284C7', '#D97706']
+
 export type BackupKind = (typeof BACKUP_KINDS)[number]
 
 export interface Trip {

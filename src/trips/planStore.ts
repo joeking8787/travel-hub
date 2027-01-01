@@ -3,7 +3,7 @@ import { linksFor, targetOf, UNASSIGNED } from '../attachments/target'
 import { db } from '../db'
 import { parseEntry, parsePlan, placeIn, slotOf, sortCards, type Slot } from '../planner/slots'
 import { addDays, checkTripDates, countDays, datesBetween, formatRange } from './dates'
-import type { Card, Day, Part, Stay, Trip, TripContents } from './model'
+import { PART_COLORS, type Card, type Day, type Part, type Stay, type Trip, type TripContents } from './model'
 import { readTrip } from './tripStore'
 
 const TABLES = {
@@ -16,7 +16,6 @@ interface Rows extends Omit<TripContents, 'trip'> {
 type TableName = keyof typeof TABLES
 type Row<T extends TableName> = Rows[T][number]
 
-const PART_COLORS = ['#4338CA', '#0D9488', '#EA580C', '#7C3AED', '#0284C7', '#D97706']
 
 /** A change that was not made, with a message for the person. */
 export class PlanError extends Error {}
