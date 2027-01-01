@@ -8,9 +8,12 @@
 - **Neutral Surfaces & Ink:**
   - App Backdrop: `#F4F6F9` • Card/Paper Surface: `#FFFFFF` • Subtle Drawer/Sidebar: `#F8FAFC` • Hover: `#F1F5F9`
   - Default Border: `#E2E8F0` • Strong/Input Border: `#CBD5E1`
-  - Primary Ink: `#0F172A` • Secondary Text: `#334155` • Muted Helper Text: `#64748B`
-- **Brand Primary (Deep Japanese Indigo — distinct from Transit Blue):**
-  - Primary Button / Active Indicator: `#4338CA` (Hover `#3730A3`) • Soft Selection Tint: `#EEF2FF` • Border: `#C7D2FE`
+  - Primary Ink: `#0F172A` • Secondary Text: `#334155` • Muted Helper Text: `#56657A` (`#64748B` is too faint over the texture)
+  - Top Bar & Bottom Nav (`bar`): `#FFFFFF`, also the `theme-color` in `index.html`, `src/theme.ts` and `vite.config.ts`
+- **Brand Blue (links, icons, active tab, tints; never a fill behind text):**
+  - Text & Icons (`brand`): `#1D4ED8` (Hover `#1E40AF`) • Soft Selection Tint: `#EFF6FF` • Border: `#BFDBFE`
+- **Accent (fills, the same in both modes):**
+  - Primary Buttons & Pressed Chips (`accent`): `#2563EB` (Hover `#1D4ED8`) • Text & Icons on it (`on-accent`): `#FFFFFF`
 - **Semantic Category & Status Badges (`border-l-4` stripe + tinted pill + high-contrast ink):**
   - **Transit (`TRANSIT`):** Accent `#0284C7` | Bg `#F0F9FF` | Text `#0369A1` | Border `#BAE6FD`
   - **Booked / Offline Ready (`BOOKED`):** Accent `#059669` | Bg `#ECFDF5` | Text `#047857` | Border `#A7F3D0`
@@ -23,7 +26,14 @@
 - **Planner Matrix Tints:** Column headings, cards and time-of-day pills use the `-soft`, `-line` and `-ink` tokens of `transit`, `activity`, `food`, `stay` (violet), `venue` and `alert` in `src/index.css`, with light and dark values.
 - **Calendar Stay Ribbons (Rotate per Stay):**
   1. `#E0F2FE` / `#075985` • 2. `#EDE9FE` / `#5B21B6` • 3. `#CCFBF1` / `#115E59` • 4. `#FEF3C7` / `#92400E` • 5. `#FCE7F3` / `#9D174D`
-- **Dark Mode (Default):** `#0B1120` bg, `#111827` surface, `#F1F5F9` ink; the other dark tokens are in `src/index.css`. Toggle `☀️ / 🌙` in the top bar (PC) or on the list of trips (Android), remembered per device. `@media print` ALWAYS forces Light Mode paper output.
+- **Dark Mode (Default):** Toggle `☀️ / 🌙` in the top bar (PC) or on the list of trips (Android), remembered per device. `@media print` ALWAYS forces Light Mode paper output.
+  - App Backdrop: `#0B1120` • Surface: `#131C2E` • Drawer: `#0F1728` • Hover: `#1C2840` • Bars: `#0E1626` • Border: `#26344D`
+  - Ink: `#F1F5F9` • Secondary: `#CBD5E1` • Muted: `#94A3B8` • Brand: `#93C5FD` (Hover `#BFDBFE`, Tint `#172554`, Border `#1E40AF`)
+  - The other dark tokens are in `src/index.css`.
+- **Backdrop Texture:** Three soft pools of light (`--glow-1` to `--glow-3`) and a fine grain (`--grain-opacity`), painted once behind the page on `body::before` and `body::after`. It is CSS and an inline SVG, so nothing is downloaded, and nothing in it moves.
+  - Cards, windows, sticky headings and trays stay opaque. Only page-level headings and short lines sit on the texture.
+  - It is gone on paper, and when the device asks for reduced transparency, more contrast or forced colors.
+- **New Colors:** Add a token in `src/index.css` first, with light and dark values. Never put a hex in a component.
 - **Fixed Overlay Colors:** Toasts, the lightbox and window backdrops use the `overlay` tokens, which are dark in both modes.
 
 ### 5.2 Typography, Radius & Touch Ergonomics

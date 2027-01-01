@@ -23,7 +23,7 @@ function DateLabel({ date, today }: { date: string; today: string }) {
   return (
     <span
       className={`text-[12px] font-bold whitespace-nowrap tabular-nums ${
-        date === today ? 'rounded-full bg-brand px-2 text-surface' : ''
+        date === today ? 'rounded-full bg-accent px-2 text-on-accent' : ''
       }`}
     >
       {formatDay(date)}
