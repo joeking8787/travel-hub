@@ -81,6 +81,7 @@ export function buildDemoTrip(now: Date): TripContents {
     cardId: null,
     stayId: null,
     researchNoteId: null,
+    section: null,
     createdAt: createdAt + number,
     ...target,
   })

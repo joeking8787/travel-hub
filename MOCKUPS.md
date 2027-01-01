@@ -26,33 +26,71 @@
 +-------------------------------+-------------------------------------------------------------------+
 ```
 
-### 4.2 `Planner` (Desktop 3-Pane & Android Pull-Up Tray)
+### 4.2 `Planner` (Desktop Matrix, Stacked Days & Android Pull-Up Tray)
+Desktop (>= 1024px), expanded. Every active category is a column, and the headings stay in view:
 ```text
-Desktop:
 +---------------------------------------------------------------------------------------------------+
 | [Trip: Sample Trip v]  |  [Research] [Planner*] [Calendar]  | [📄 Print] [📷] [✓Offline]          |
-+------------------+------------------------------------------------+-------------------------------+
-| Sample Trip    ✎ | THU 14 JAN              [1-Day* | All Days]    | PERSISTENT BACKLOG (320px)    |
-| 11 – 26 Jan    ✎ | 📅 Thu 14 Jan  |  City A -> City B ✎  [+ 📷]   | [+ Quick add to Backlog... ]  |
-|------------------| 🏨 STAY: Sample Hotel (2 rooms) • Breakfast  > | [All] [To-Do] [!] [Food][Shop]|
-| PART 1: TRANSIT  | 📷 Day Screenshots: [thumb] [thumb] [+ 📷/Paste]|-------------------------------|
-|   Mon 11 (2)     |------------------------------------------------| [📦][!] Luggage forwarding    |
-| PART 2: CITY B   | 🚆 TRANSIT & LOGISTICS (collapsed: + or drop)  |  Category: To-Do  [Assign ->] |
-|   Tue 12 (4)     | 🌅 MORNING                                [+]  |-------------------------------|
-|   Wed 13 (5) 🔴  | | 🛍️ Market & Arcade Area       [None v] [📷] | | [🍜] Salt bread bakery        |
-| > Thu 14 (4) 🔴  | | [Type a plan, Enter to add next...|       ] |  Central area     [Assign ->] |
-|                  | ☀️ AFTERNOON                              [+]  |-------------------------------|
-|                  | | 🎟️ 14:00 Character Exhibit     [Booked v]  | | [🎡] Observatory Night View   |
-|                  | |    Dome City • [📷1]            [📷] [←]   |  Stamp rally      [Assign ->] |
-|                  | | 🕹️ VR Experience         [Buy at Venue v]  |                               |
-|                  | 🌆 EVENING                                [+]  |  [Assign ->] Popover:         |
-|                  | | 🍽️ 18:00 Seafood Dinner       [Booked v]   |  Day: [Thu 14 (Current) v]    |
-|------------------| 🌙 SUPPER / NIGHT (collapsed)             [+]  |  [Morning][Afternoon][Evening]|
-| [+ Part] [+ Day] | ☑️ DAY ACTIONS / CHECKLIST                [+]  |  [Supper] [Transit] [Action]  |
-|                  | [ ] Print or access tickets     [🔴 NotBk]   |                               |
-+------------------+------------------------------------------------+-------------------------------+
++---------------------------------------------------------------------------------------------------+
+| Sample Trip ✎                                  ● 4 booked  ● 3 to-do  ● 0 done | BACKLOG • 8  [>|]|
+| [📅 11 – 26 Jan · Dates, parts & days]                                         | [+ Add an idea ] |
+| +----------------------------------------------------------------------------+ | [All][To-Do][!]  |
+| | [🔍 Search...] [All*|PART 1|PART 2] [☑ Action items only]                  | |------------------|
+| |   [🛏 Stay own column*] [Transit*] [Plans & Bookings*] [Action / Notes*]   | | Luggage forward. |
+| |                                          [Consolidate All] [Compact]       | |      [Assign ->] |
+| +----------------------------------------------------------------------------+ |------------------|
+| | DAY / ROUTE | 🛏 STAY      | ✈ TRANSIT       | PLANS & BOOKINGS | ACTION / | | Salt bread       |
+| |             |              |                 |                  | NOTES    | |      [Assign ->] |
+| |-------------+--------------+-----------------+------------------+----------| |------------------|
+| | v PART 2: CITY B ✎  3 Nights  (3 days)                          Collapse   | |                  |
+| |-------------+--------------+-----------------+------------------+----------| |                  |
+| | Tue 12 Jan  | Sample Hotel | [✈ 08:05 Flight | ● Explore area   | [☐ Pick  | |                  |
+| | 📍 A → B    | (2 rooms)    |    [Booked]   ] | ● [Dinner] Sushi |  up IC   | |                  |
+| | [thumb]     | [Night 1 of  | [🚕 15:35 Taxi  |                  |  cards]  | |                  |
+| |             |  3]          |    [Booked]   ] | + Add...     [📷]|          | |                  |
+| |-------------+--------------+-----------------+------------------+----------| |                  |
+| | Thu 14 Jan  | Sample Hotel | No transit      | ● [Morning] Mkt  | [☐ NOT   | |                  |
+| | 📍 City B   | [Night 3 of  | scheduled       | ● [Afternoon]    |  BOOKED  | |                  |
+| |             |  3]          |                 |   14:00 Exhibit  |  Luggage | |                  |
+| |             |              |                 |   [Booked]       |  forward]| |                  |
+| +----------------------------------------------------------------------------+ |                  |
+| |                                  [+ Day]                                   | |                  |
++---------------------------------------------------------------------------------------------------+
 
-Stay popover (opens from the 🏨 STAY banner or [+ Add Stay]):
+- `+ Add...` and the cell's [📷] show when the cell is pointed at or focused.
+- A card's [Status] [📷] [←] [⋯] show just above it when it is pointed at or focused.
+- The Backlog closes to a slim strip at the right edge: [|<] BACKLOG (8).
+```
+
+Stay inside Day (the `Stay` toggle off):
+```text
+| DAY · ROUTE · STAY      | ✈ TRANSIT          | PLANS & BOOKINGS              | ACTION / NOTES    |
+|-------------------------+--------------------+-------------------------------+-------------------|
+| Tue 12 Jan              | [✈ 08:05 Flight    | ● Explore area                | [☐ Pick up IC     |
+| 📍 City A → City B      |    [Booked]      ] | ● [Dinner] Sushi              |  cards          ] |
+| ----------------------- |                    |                               |                   |
+| 🛏 STAY                 |                    |                               |                   |
+| Sample Hotel (2 rooms)  |                    |                               |                   |
+```
+
+Consolidated (`[Consolidate All ⇄ Expand Columns]`). All categories share one column:
+```text
+| DAY / ROUTE        | ITINERARY                                                                    |
+|--------------------+------------------------------------------------------------------------------|
+| Tue 12 Jan         | STAY         Sample Hotel (2 rooms) • Breakfast  [Night 1 of 3]              |
+| 📍 City A → City B |------------------------------------------------------------------------------|
+|                    | TRANSIT      [✈ 08:05 Flight [Booked]]  [🚕 15:35 Taxi [Booked]]             |
+|                    |------------------------------------------------------------------------------|
+|                    | PLANS        ● Explore area                                                  |
+|                    |              ● [Dinner] Sushi                                                |
+|                    |------------------------------------------------------------------------------|
+|                    | ACTIONS      [☐ Pick up IC cards]                                            |
+|                    |------------------------------------------------------------------------------|
+|                    | SCREENSHOTS  [thumb] [thumb]                                                 |
+```
+
+```text
+Stay popover (opens beside the Stay cell, or from the 🏨 STAY banner or [+ Add stay]):
 +------------------------------------------------+
 | 🏨 Sample Hotel                            [x] |
 | Check-in [Tue 12 Jan]   Check-out [Fri 15 Jan] |
@@ -63,7 +101,7 @@ Stay popover (opens from the 🏨 STAY banner or [+ Add Stay]):
 | 📷 [thumb] [+ 📷 / Ctrl+V]       [🗑 Remove]   |
 +------------------------------------------------+
 
-Android (< 768px):
+Android (< 768px). A tablet (768–1023px) shows the same days with the Day Navigator at the left:
 +-----------------------------------+
 | Sample Trip              [📄] [✓] |
 +-----------------------------------+

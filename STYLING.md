@@ -20,6 +20,7 @@
   - **Shopping (`SHOPPING`):** Accent `#7C3AED` | Bg `#F5F3FF` | Text `#6D28D9` | Border `#DDD6FE`
   - **Activity (`ACTIVITY`):** Accent `#0D9488` | Bg `#F0FDFA` | Text `#0F766E` | Border `#99F6E4`
   - **To-Do (`TODO`):** Accent `#475569` | Bg `#F8FAFC` | Text `#334155` | Border `#CBD5E1`
+- **Planner Matrix Tints:** Column headings, cards and time-of-day pills use the `-soft`, `-line` and `-ink` tokens of `transit`, `activity`, `food`, `stay` (violet), `venue` and `alert` in `src/index.css`, with light and dark values.
 - **Calendar Stay Ribbons (Rotate per Stay):**
   1. `#E0F2FE` / `#075985` • 2. `#EDE9FE` / `#5B21B6` • 3. `#CCFBF1` / `#115E59` • 4. `#FEF3C7` / `#92400E` • 5. `#FCE7F3` / `#9D174D`
 - **Dark Mode (Default):** `#0B1120` bg, `#111827` surface, `#F1F5F9` ink; the other dark tokens are in `src/index.css`. Toggle `☀️ / 🌙` in the top bar (PC) or on the list of trips (Android), remembered per device. `@media print` ALWAYS forces Light Mode paper output.

@@ -6,12 +6,15 @@ import { createContext, useCallback, useContext, useId, useState, type ReactNode
 import type { Card, Day } from '../trips/model'
 import { CATEGORY } from './labels'
 import { sendToBacklog, sendToDay } from './moves'
-import { slotOf, type Slot } from './slots'
+import { placeIn, slotInSection, slotOf, type Slot } from './slots'
 
-/** Somewhere a card can be dropped. A day without a slot leaves the card in its own. */
+/**
+ * Somewhere a card can be dropped. A day without a slot leaves the card in its own, and one with a section
+ * only changes it if it belongs to another.
+ */
 type Place =
-  | { type: 'DAY'; dayId: string; slot?: Slot }
-  | { type: 'CARD'; card: Card; dayId: string; slot: Slot; nextId: string | null }
+  | { type: 'DAY'; dayId: string; slot?: Slot; section?: Card['sectionGroup'] }
+  | { type: 'CARD'; card: Card; dayId: string; slot: Slot; nextId: string | null; inCell: boolean }
   | { type: 'BACKLOG' }
 
 /** Which side of a card the dragged one would go. */
@@ -24,13 +27,14 @@ const MIN_DISTANCE = 10
 /**
  * Props that make an element pick up a card and, on a day, accept others beside it.
  * `nextId` is the card without a time that follows it, or for a card with a time, the first one.
+ * `inCell` is for a card shown together with those of other slots.
  */
-export function useCardDrag(card: Card, nextId: string | null) {
+export function useCardDrag(card: Card, nextId: string | null, inCell = false) {
   const { setNodeRef, listeners, isDragging } = useDraggable({ id: card.id, data: { card, nextId } })
   const { setNodeRef: setDropRef } = useDroppable({
     id: useId(),
     disabled: card.dayId === null,
-    data: { place: { type: 'CARD', card, dayId: card.dayId, slot: slotOf(card), nextId } },
+    data: { place: { type: 'CARD', card, dayId: card.dayId, slot: slotOf(card), nextId, inCell } },
   })
   const insert = useContext(InsertContext)
   const handlers = Object.fromEntries(
@@ -89,6 +93,8 @@ function insertAt({ active, over, collisions }: DragMoveEvent): (Insert & { befo
   const place = over?.data.current?.place as Place | undefined
   if (place?.type !== 'CARD') return null
   const { card, nextId } = active.data.current as { card: Card; nextId: string | null }
+  // In a cell with several slots, a card with a time goes to its own rather than lose it.
+  if (place.inCell && card.exactTime && slotOf(placeIn(place.slot, card.exactTime)) !== place.slot) return null
   // Cards with a time all come first, so the nearest free place is after them.
   const before = !place.card.exactTime && collisions?.[0]?.data?.upperHalf
   const beforeId = before ? place.card.id : place.nextId
@@ -129,10 +135,12 @@ export function CardDragArea({ days, children }: { days: Day[]; children: ReactN
     if (place.type === 'CARD') {
       const at = insertAt(event)
       if (day && at) void sendToDay(card, day, place.slot, at.beforeId)
-      return
+      if (at || !place.inCell) return
     }
-    const stays = card.dayId === place.dayId && (!place.slot || place.slot === slotOf(card))
-    if (day && !stays) void sendToDay(card, day, place.slot ?? null)
+    const section = place.type === 'CARD' ? place.card.sectionGroup : place.section
+    const slot = section ? slotInSection(section, card) : place.type === 'DAY' ? (place.slot ?? null) : null
+    const stays = card.dayId === place.dayId && (!slot || slot === slotOf(card))
+    if (day && !stays) void sendToDay(card, day, slot)
   }
 
   return (

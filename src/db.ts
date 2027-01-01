@@ -10,10 +10,19 @@ export interface SharedFile {
   receivedAt: number
 }
 
-interface Setting {
-  key: 'openTripId'
-  value: string
+/** How the desktop Planner is laid out on this device. */
+export interface PlannerLayout {
+  /** Every category in one column, instead of one each. */
+  consolidated: boolean
+  compact: boolean
+  /** Whether stays have a column of their own. Otherwise they are shown with the day. */
+  stayColumn: boolean
+  hidden: Card['sectionGroup'][]
+  /** `null` until chosen, which leaves it to the width of the screen. */
+  backlogOpen: boolean | null
 }
+
+type Setting = { key: 'openTripId'; value: string } | { key: 'plannerLayout'; value: Partial<PlannerLayout> }
 
 export const db = new Dexie('travel-hub') as Dexie & {
   sharedInbox: EntityTable<SharedFile, 'id'>
@@ -46,3 +55,8 @@ db.version(2).stores({
 db.version(3)
   .stores({})
   .upgrade((upgrade) => upgrade.table<ResearchNote>('researchNotes').toCollection().modify({ promotions: [] }))
+
+// Screenshots of a day gained `section`.
+db.version(4)
+  .stores({})
+  .upgrade((upgrade) => upgrade.table<Attachment>('attachments').toCollection().modify({ section: null }))

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { parseEntry, placeIn, slotOf, sortCards, type Slot } from './slots'
+import { parseEntry, parsePlan, placeIn, slotInSection, slotOf, sortCards, type Slot } from './slots'
 
 test.each([
   ['Museum', null, 'Museum'],
@@ -42,4 +42,25 @@ test('timed items come first, in order, and nights run past midnight', () => {
   expect(ids(sortCards([card('c', 'AFTERNOON', null, 0), card('d', 'AFTERNOON', null, 1), card('b', 'AFTERNOON', '15:00', 2), card('a', 'AFTERNOON', '13:00', 3)]))).toBe('abcd')
   expect(ids(sortCards([card('b', 'SUPPER_NIGHT', '01:00', 0), card('a', 'SUPPER_NIGHT', '23:00', 1)]))).toBe('ab')
   expect(ids(sortCards([card('b', 'TRANSIT', '09:00', 0), card('a', 'TRANSIT', '01:00', 1)]))).toBe('ab')
+})
+
+test.each([
+  ['Morning: Market', 'MORNING', null, null, 'Market'],
+  ['dinner:Sushi', 'EVENING', 'FOOD', null, 'Sushi'],
+  ['Dinner: 18:30 Sushi', 'EVENING', 'FOOD', '18:30', 'Sushi'],
+  ['14:00 Museum', null, null, '14:00', 'Museum'],
+  ['Evening:', null, null, null, 'Evening:'],
+  ['Note: bring water', null, null, null, 'Note: bring water'],
+  ['constructor: x', null, null, null, 'constructor: x'],
+])('reads the time of day in %j', (text, slot, category, exactTime, title) => {
+  expect(parsePlan(text)).toEqual({ slot, category, exactTime, title })
+})
+
+test('a card keeps its time of day when it moves between groups', () => {
+  const card = (slot: Slot, exactTime: string | null) => ({ exactTime, ...placeIn(slot, exactTime) })
+  expect(slotInSection('PLANS_BOOKINGS', card('EVENING', null))).toBe('EVENING')
+  expect(slotInSection('PLANS_BOOKINGS', card('ACTIONS', null))).toBe('ANYTIME')
+  expect(slotInSection('PLANS_BOOKINGS', card('TRANSIT', '14:00'))).toBe('AFTERNOON')
+  expect(slotInSection('TRANSIT', card('EVENING', null))).toBe('TRANSIT')
+  expect(slotInSection('ACTION_NOTES', card('EVENING', null))).toBe('ACTIONS')
 })

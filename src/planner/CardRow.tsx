@@ -1,44 +1,16 @@
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Ellipsis, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Ellipsis } from 'lucide-react'
 import { useState } from 'react'
 import { AttachmentStrip } from '../attachments/AttachmentStrip'
 import { CaptureButton } from '../attachments/CaptureButton'
 import { targetKey, type Target } from '../attachments/target'
-import { Checkbox, FIELD, Labelled, PickerField, TextField } from '../components/fields'
+import { Checkbox, FIELD, Labelled } from '../components/fields'
 import { InlineText } from '../components/InlineText'
-import { formatDay } from '../trips/dates'
-import { BOOKING_STATUSES, CATEGORIES, type Attachment, type Card, type Day } from '../trips/model'
-import { removeCard, updateItem } from '../trips/planStore'
+import type { Attachment, Card, Day } from '../trips/model'
+import { atTime, CardDetails, cycleStatus, DayOptions, saveCard, SlotSelect } from './CardDetails'
 import { useCardDrag } from './drag'
 import { CATEGORY, STATUS } from './labels'
 import { sendToBacklog, sendToDay } from './moves'
-import { perform } from './perform'
-import { parseEntry, placeIn, slotOf, SLOTS, type Slot } from './slots'
-
-function SlotSelect({ card, day, className }: { card: Card; day: Day; className: string }) {
-  return (
-    <select
-      aria-label="Slot"
-      value={slotOf(card)}
-      onChange={(event) => void sendToDay(card, day, event.target.value as Slot)}
-      className={className}
-    >
-      {SLOTS.map(({ id, label }) => (
-        <option key={id} value={id}>
-          {label}
-        </option>
-      ))}
-    </select>
-  )
-}
-
-function DayOptions({ days, current }: { days: Day[]; current?: Day }) {
-  return days.map((day) => (
-    <option key={day.id} value={day.id}>
-      {formatDay(day.date)}
-      {day === current && ' (current)'}
-    </option>
-  ))
-}
+import { parseEntry, slotOf, SLOTS } from './slots'
 
 /** Gives a backlog card a day and a slot: two taps for the current day. */
 function AssignMenu({ card, days, current }: { card: Card; days: Day[]; current: Day | undefined }) {
@@ -78,9 +50,6 @@ interface Props {
 }
 
 const NO_CARDS: string[] = []
-const MOVE =
-  'flex size-11 cursor-pointer items-center justify-center rounded-md text-ink-2 hover:bg-hover disabled:cursor-default disabled:text-muted disabled:opacity-40'
-
 /** A card on a day or in the backlog. */
 export function CardRow({ card, days, current, sequence = NO_CARDS, attachments }: Props) {
   const [open, setOpen] = useState(false)
@@ -91,8 +60,6 @@ export function CardRow({ card, days, current, sequence = NO_CARDS, attachments 
   const isTodo = slotOf(card) === 'ACTIONS' || (!day && card.category === 'TODO')
   const target: Target = { type: 'CARD', id: card.id }
   const status = STATUS[card.bookingStatus]
-  const save = (fields: Parameters<typeof updateItem<'cards'>>[2]) => perform(() => updateItem('cards', card.id, fields))
-  const atTime = (exactTime: string | null) => ({ exactTime, ...placeIn(slotOf(card), exactTime) })
 
   return (
     <li
@@ -103,7 +70,7 @@ export function CardRow({ card, days, current, sequence = NO_CARDS, attachments 
       <div className="flex items-start gap-1">
         {isTodo && (
           <label className="flex size-11 shrink-0 cursor-pointer items-center justify-center md:size-8">
-            <Checkbox label={`Done: ${card.title}`} checked={card.isCompleted} onSave={(isCompleted) => save({ isCompleted })} />
+            <Checkbox label={`Done: ${card.title}`} checked={card.isCompleted} onSave={(isCompleted) => saveCard(card, { isCompleted })} />
           </label>
         )}
         <div className="flex min-w-0 flex-1 items-baseline">
@@ -113,7 +80,7 @@ export function CardRow({ card, days, current, sequence = NO_CARDS, attachments 
             label={`Edit title: ${card.title}`}
             onSave={(text) => {
               const { exactTime, title } = parseEntry(text)
-              return save({ title, ...(exactTime && atTime(exactTime)) })
+              return saveCard(card, { title, ...(exactTime && atTime(card, exactTime)) })
             }}
             className={`font-medium ${card.isCompleted ? 'text-muted line-through' : ''}`}
           />
@@ -139,10 +106,7 @@ export function CardRow({ card, days, current, sequence = NO_CARDS, attachments 
           type="button"
           aria-label={`Booking: ${status.label}`}
           title="Change booking status"
-          onClick={() => {
-            const next = (BOOKING_STATUSES.indexOf(card.bookingStatus) + 1) % BOOKING_STATUSES.length
-            void save({ bookingStatus: BOOKING_STATUSES[next] })
-          }}
+          onClick={() => void cycleStatus(card)}
           className="flex min-h-11 min-w-11 cursor-pointer items-center md:min-h-7"
         >
           <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${status.style}`}>{status.label}</span>
@@ -183,75 +147,7 @@ export function CardRow({ card, days, current, sequence = NO_CARDS, attachments 
       </div>
       <AttachmentStrip attachments={attachments.filter((item) => item.cardId === card.id)} />
       {assigning && !day && days.length > 0 && <AssignMenu card={card} days={days} current={current} />}
-      {open && (
-        <div className="grid grid-cols-2 gap-2 border-t border-line px-1.5 py-2">
-          <PickerField type="time" label="Time" value={card.exactTime} optional onSave={(time) => save(atTime(time))} />
-          <Labelled label="Category">
-            <select
-              value={card.category}
-              onChange={(event) => void save({ category: event.target.value as Card['category'] })}
-              className={FIELD}
-            >
-              {CATEGORIES.map((category) => (
-                <option key={category} value={category}>
-                  {CATEGORY[category].label}
-                </option>
-              ))}
-            </select>
-          </Labelled>
-          {day && (
-            <>
-              <Labelled label="Day" className="md:col-span-2">
-                <select
-                  value={day.id}
-                  onChange={(event) => void sendToDay(card, days.find(({ id }) => id === event.target.value)!, null)}
-                  className={FIELD}
-                >
-                  <DayOptions days={days} />
-                </select>
-              </Labelled>
-              <Labelled label="Slot" className="md:hidden">
-                <SlotSelect card={card} day={day} className={FIELD} />
-              </Labelled>
-            </>
-          )}
-          <div className="col-span-2">
-            <TextField label="Notes" value={card.subtitleOrNotes} multiline onSave={(subtitleOrNotes) => save({ subtitleOrNotes })} />
-          </div>
-          {day && position >= 0 && sequence.length > 1 && (
-            <div className="order-last flex justify-self-end">
-              <button
-                type="button"
-                aria-label="Move up"
-                title="Move up"
-                disabled={position === 0}
-                onClick={() => void sendToDay(card, day, slotOf(card), sequence[position - 1])}
-                className={MOVE}
-              >
-                <ArrowUp aria-hidden className="size-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="Move down"
-                title="Move down"
-                disabled={position === sequence.length - 1}
-                onClick={() => void sendToDay(card, day, slotOf(card), sequence[position + 2] ?? null)}
-                className={MOVE}
-              >
-                <ArrowDown aria-hidden className="size-4" />
-              </button>
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={() => void perform(() => removeCard(card.id), () => `Deleted “${card.title}”`)}
-            className="flex min-h-11 cursor-pointer items-center gap-2 justify-self-start rounded-md px-2 font-semibold text-alert hover:bg-alert-soft"
-          >
-            <Trash2 aria-hidden className="size-4" />
-            Delete
-          </button>
-        </div>
-      )}
+      {open && <CardDetails card={card} days={days} sequence={sequence} />}
     </li>
   )
 }

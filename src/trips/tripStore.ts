@@ -112,5 +112,5 @@ export async function openTrip(id: string): Promise<void> {
 /** The trip every page shows, or `null` if none is open. */
 export async function getOpenTrip(): Promise<Trip | null> {
   const setting = await db.settings.get('openTripId')
-  return (setting && (await db.trips.get(setting.value))) ?? null
+  return (setting?.key === 'openTripId' && (await db.trips.get(setting.value))) || null
 }

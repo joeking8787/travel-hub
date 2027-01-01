@@ -12,6 +12,9 @@ const test = base.extend<{ page: Page }>({
   },
 })
 
+// The stacked days, which narrower screens show. matrix.spec.ts covers the table.
+test.use({ viewport: { width: 1000, height: 720 } })
+
 const openDemo = async (page: Page) => {
   await page.getByRole('button', { name: 'Demo Trip' }).click()
   await expect(page.getByRole('heading', { name: 'Demo Trip' })).toBeVisible()

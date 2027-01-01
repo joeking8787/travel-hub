@@ -6,10 +6,13 @@ import { Backlog } from '../planner/Backlog'
 import { DayNavigator } from '../planner/DayNavigator'
 import { dayElementId, DayView } from '../planner/DayView'
 import { CardDragArea, useDropPlace } from '../planner/drag'
+import { setLayout, useLayout, useMedia } from '../planner/layout'
+import { Matrix } from '../planner/Matrix'
 import { perform } from '../planner/perform'
 import { StayEditor } from '../planner/StayEditor'
 import { chooseDay, passDay, showAll, useView } from '../planner/view'
 import { formatDay, localToday } from '../trips/dates'
+import type { PlannerLayout } from '../db'
 import type { Day, TripContents } from '../trips/model'
 import { addStay } from '../trips/planStore'
 import { useOpenPlan } from '../trips/useOpenPlan'
@@ -88,26 +91,23 @@ function useDayScroll(dayId: string | undefined, all: boolean, jumps: number, da
   }, [all, dayCount])
 }
 
-function Planner({ plan }: { plan: TripContents }) {
-  const { trip, parts, days, stays, attachments } = plan
+interface ViewProps {
+  plan: TripContents
+  selected: Day | undefined
+  onEditTrip: () => void
+  /** `from` is where a popover for it goes. */
+  onOpenStay: (id: string, from?: DOMRect) => void
+  onAddStay: (date: string, from?: DOMRect) => void
+}
+
+/** The days as stacked sections, for a phone, a tablet or a trip without dates. */
+function DayStack({ plan, selected, onEditTrip, onOpenStay, onAddStay }: ViewProps) {
+  const { parts, days } = plan
   const view = useView()
-  const [choosing, setChoosing] = useState(false)
-  const [stayId, setStayId] = useState<string | null>(null)
-  const selected = days.find((day) => day.id === view.dayId) ?? defaultDay(days, localToday())
   useDayScroll(selected?.id, view.all, view.jumps, days.length)
-  const stay = stays.find(({ id }) => id === stayId)
   const shown = view.all ? days : selected ? [selected] : []
-
-  const openNewStay = (date: string) =>
-    void perform(async () => {
-      const added = await addStay(trip.id, date)
-      setStayId(added.id)
-      return added
-    })
-
   return (
     <div className={`mx-auto flex max-w-7xl pb-14 md:flex-row md:gap-6 md:pt-4 lg:pb-4 ${days.length > 0 ? '' : 'flex-col'}`}>
-      <h1 className="sr-only">Planner</h1>
       <aside
         className={`w-full shrink-0 md:sticky md:top-[72px] md:block md:max-h-[calc(100dvh-88px)] md:w-60 md:self-start md:overflow-y-auto md:rounded-lg md:border md:border-line md:bg-surface md:p-2 ${
           days.length > 0 ? 'hidden' : 'py-4'
@@ -123,7 +123,7 @@ function Planner({ plan }: { plan: TripContents }) {
             <button
               type="button"
               aria-label="Edit trip and days"
-              onClick={() => setChoosing(true)}
+              onClick={onEditTrip}
               className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-line-strong bg-surface md:hidden"
             >
               <Menu aria-hidden className="size-5" />
@@ -143,7 +143,7 @@ function Planner({ plan }: { plan: TripContents }) {
                       {part.subtitle && <span className="font-normal text-muted"> ({part.subtitle})</span>}
                     </p>
                   )}
-                  <DayView day={day} plan={plan} onOpenStay={setStayId} onAddStay={openNewStay} />
+                  <DayView day={day} plan={plan} onOpenStay={onOpenStay} onAddStay={onAddStay} />
                 </div>
               )
             })}
@@ -151,23 +151,76 @@ function Planner({ plan }: { plan: TripContents }) {
         </div>
       )}
       <Backlog plan={plan} selected={selected} />
+    </div>
+  )
+}
+
+function Planner({ plan, layout }: { plan: TripContents; layout: PlannerLayout }) {
+  const { trip, days, stays, attachments } = plan
+  const view = useView()
+  const isDesktop = useMedia('(min-width: 64rem)')
+  const isWide = useMedia('(min-width: 80rem)')
+  const isPhone = !useMedia('(min-width: 48rem)')
+  const [choosing, setChoosing] = useState(false)
+  const [open, setOpen] = useState<{ stayId: string; from?: DOMRect } | null>(null)
+  const selected = days.find((day) => day.id === view.dayId) ?? defaultDay(days, localToday())
+  const stay = stays.find(({ id }) => id === open?.stayId)
+
+  // The first date has just been chosen. The end date comes next, and the fields for it have moved,
+  // except on a tablet, which always shows them.
+  const hadDays = useRef(days.length > 0)
+  useEffect(() => {
+    if (!hadDays.current && days.length > 0 && (isDesktop || isPhone)) setChoosing(true)
+    hadDays.current = days.length > 0
+  }, [days.length])
+
+  const views: ViewProps = {
+    plan,
+    selected,
+    onEditTrip: () => setChoosing(true),
+    onOpenStay: (stayId, from) => setOpen({ stayId, from }),
+    onAddStay: (date, from) =>
+      void perform(async () => {
+        const added = await addStay(trip.id, date)
+        setOpen({ stayId: added.id, from })
+        return added
+      }),
+  }
+
+  return (
+    <>
+      <h1 className="sr-only">Planner</h1>
+      {isDesktop && days.length > 0 ? (
+        <div className="mx-auto flex max-w-[1920px] gap-4 pt-4">
+          <Matrix {...views} layout={layout} />
+          <Backlog
+            plan={plan}
+            selected={selected}
+            docked={layout.backlogOpen ?? isWide}
+            onDock={(backlogOpen) => setLayout({ backlogOpen })}
+          />
+        </div>
+      ) : (
+        <DayStack {...views} />
+      )}
       {choosing && (
         <Sheet title="Trip and days" onClose={() => setChoosing(false)}>
           <DayNavigator plan={plan} selected={selected} onChoose={() => setChoosing(false)} />
         </Sheet>
       )}
-      {stay && <StayEditor key={stay.id} stay={stay} attachments={attachments} onClose={() => setStayId(null)} />}
-    </div>
+      {stay && <StayEditor key={stay.id} stay={stay} attachments={attachments} anchor={open?.from} onClose={() => setOpen(null)} />}
+    </>
   )
 }
 
 export function PlannerPage() {
   const plan = useOpenPlan()
-  if (plan === undefined) return null
+  const layout = useLayout()
+  if (plan === undefined || layout === undefined) return null
   if (plan === null) return <EmptyPage title="Planner" description="Build and edit your whole itinerary, day by day." />
   return (
     <CardDragArea key={plan.trip.id} days={plan.days}>
-      <Planner plan={plan} />
+      <Planner plan={plan} layout={layout} />
     </CardDragArea>
   )
 }
