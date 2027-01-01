@@ -97,6 +97,8 @@ test('is installable and registers as a share target', async ({ page, site }) =>
   const href = await page.locator('link[rel=manifest]').getAttribute('href')
   const manifestUrl = new URL(href!, site.url).href
   const manifest = await (await page.request.get(manifestUrl)).json()
+  // The id must name this app's own folder, or other apps on the same site install over it.
+  expect(new URL(manifest.id, manifestUrl).href).toBe(site.url)
   expect(new URL(manifest.start_url, manifestUrl).href).toBe(site.url)
   expect(new URL(manifest.scope, manifestUrl).href).toBe(site.url)
   expect(new URL(manifest.share_target.action, manifestUrl).href).toBe(`${site.url}share-target`)
