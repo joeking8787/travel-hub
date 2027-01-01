@@ -4,9 +4,13 @@ dist/
 .env*
 
 # Personal trip data: this repo is public, never commit these
-*.private.json
-*.tripbundle.zip
-*.trip.json
+# (the inner * also matches renamed downloads such as "x.tripbundle (1).zip")
+*.private*.json
+*.tripbundle*.zip
+*.trip*.json
+# An unpacked bundle
+trip.json
+screenshots/
 *.docx
 *.pdf
 

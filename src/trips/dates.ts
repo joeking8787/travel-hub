@@ -1,0 +1,48 @@
+const DAY_MS = 86_400_000
+const MAX_DAYS = 180
+
+// Trip dates are calendar dates, so all arithmetic and formatting stays in UTC to avoid time zone shifts.
+const toTime = (date: string) => Date.parse(`${date}T00:00:00Z`)
+const toDate = (time: number) => new Date(time).toISOString().slice(0, 10)
+
+export function isDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const time = toTime(value)
+  return !Number.isNaN(time) && toDate(time) === value
+}
+
+export const addDays = (date: string, count: number) => toDate(toTime(date) + count * DAY_MS)
+
+/** Every date from start to end, including both. */
+export function datesBetween(start: string, end: string): string[] {
+  const count = (toTime(end) - toTime(start)) / DAY_MS + 1
+  return Array.from({ length: count }, (_, index) => addDays(start, index))
+}
+
+/** Explains what is wrong with a trip's dates, or returns `null` if they are fine. */
+export function checkTripDates(start: string | null, end: string | null): string | null {
+  if (!start && !end) return null
+  if (!start) return 'Add a start date, or clear the end date.'
+  if (!end) return 'Add an end date, or clear the start date.'
+  if (end < start) return 'The end date is before the start date.'
+  if ((toTime(end) - toTime(start)) / DAY_MS >= MAX_DAYS) return `Trips can be up to ${MAX_DAYS} days. Check the year.`
+  return null
+}
+
+const format = (date: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' }).format(toTime(date)).replace(',', '')
+
+/** `Thu 14 Jan` */
+export const formatDay = (date: string) => format(date, { weekday: 'short', day: 'numeric', month: 'short' })
+
+/** `11 Jan – 26 Jan 2027`, with the first year only when it differs. */
+export function formatRange(start: string, end: string): string {
+  const long = (date: string) => format(date, { day: 'numeric', month: 'short', year: 'numeric' })
+  if (start === end) return long(start)
+  const first = start.slice(0, 4) === end.slice(0, 4) ? format(start, { day: 'numeric', month: 'short' }) : long(start)
+  return `${first} – ${long(end)}`
+}
+
+/** A timestamp in the device's own time zone and style. */
+export const formatTimestamp = (time: number) =>
+  new Date(time).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
