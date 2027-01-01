@@ -16,6 +16,9 @@ export const addDays = (date: string, count: number) => toDate(toTime(date) + co
 /** How many days after `start` `end` is. */
 export const countDays = (start: string, end: string) => (toTime(end) - toTime(start)) / DAY_MS
 
+/** The Monday on or before a date. */
+export const mondayOf = (date: string) => addDays(date, -((new Date(toTime(date)).getUTCDay() + 6) % 7))
+
 /** Today on this device's own calendar. */
 export function localToday(now = new Date()): string {
   return toDate(now.getTime() - now.getTimezoneOffset() * 60_000)
@@ -41,6 +44,13 @@ const format = (date: string, options: Intl.DateTimeFormatOptions) =>
 
 /** `Thu 14 Jan` */
 export const formatDay = (date: string) => format(date, { weekday: 'short', day: 'numeric', month: 'short' })
+
+/** `31 Dec` */
+export const formatShortDay = (date: string) => format(date, { day: 'numeric', month: 'short' })
+
+/** `Thu 14 Jan`, or `Thu 14 Jan – Fri 15 Jan` for a day that lasts longer. */
+export const formatDaySpan = ({ date, endDate }: { date: string; endDate: string | null }) =>
+  formatDay(date) + (endDate ? ` – ${formatDay(endDate)}` : '')
 
 /** `11 Jan – 26 Jan 2027`, with the first year only when it differs. */
 export function formatRange(start: string, end: string): string {

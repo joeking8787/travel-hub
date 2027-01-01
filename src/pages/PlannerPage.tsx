@@ -1,4 +1,3 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { Menu } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { defaultDay } from '../attachments/target'
@@ -13,7 +12,7 @@ import { chooseDay, passDay, showAll, useView } from '../planner/view'
 import { formatDay, localToday } from '../trips/dates'
 import type { Day, TripContents } from '../trips/model'
 import { addStay } from '../trips/planStore'
-import { getOpenTrip, readTrip } from '../trips/tripStore'
+import { useOpenPlan } from '../trips/useOpenPlan'
 import { EmptyPage } from './EmptyPage'
 
 function DayPill({ day, number, selected }: { day: Day; number: number; selected: boolean }) {
@@ -163,10 +162,7 @@ function Planner({ plan }: { plan: TripContents }) {
 }
 
 export function PlannerPage() {
-  const plan = useLiveQuery(async () => {
-    const trip = await getOpenTrip()
-    return (trip && (await readTrip(trip.id))) ?? null
-  })
+  const plan = useOpenPlan()
   if (plan === undefined) return null
   if (plan === null) return <EmptyPage title="Planner" description="Build and edit your whole itinerary, day by day." />
   return (

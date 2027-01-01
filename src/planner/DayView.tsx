@@ -3,9 +3,10 @@ import { AttachmentStrip } from '../attachments/AttachmentStrip'
 import { CaptureButton } from '../attachments/CaptureButton'
 import { targetKey, type Target } from '../attachments/target'
 import { InlineText } from '../components/InlineText'
-import { formatDay } from '../trips/dates'
+import { formatDay, formatDaySpan } from '../trips/dates'
 import type { Day, Stay, TripContents } from '../trips/model'
 import { removeDay, updateItem } from '../trips/planStore'
+import { coversDay } from '../trips/stays'
 import { backlogNote, perform } from './perform'
 import { slotOf, SLOTS } from './slots'
 import { SlotSection } from './SlotSection'
@@ -18,9 +19,6 @@ interface Props {
 }
 
 export const dayElementId = (id: string) => `day-${id}`
-
-/** Whether any night of the day is spent at the stay. */
-const coversDay = (stay: Stay, day: Day) => stay.checkInDate <= (day.endDate ?? day.date) && stay.checkOutDate > day.date
 
 function StayBanner({ stay, onOpen }: { stay: Stay; onOpen: () => void }) {
   const name = stay.hotelName || 'Unnamed stay'
@@ -50,7 +48,7 @@ function StayBanner({ stay, onOpen }: { stay: Stay; onOpen: () => void }) {
 export function DayView({ day, plan, onOpenStay, onAddStay }: Props) {
   const { days, cards, stays, attachments } = plan
   const target: Target = { type: 'DAY', id: day.id }
-  const label = formatDay(day.date) + (day.endDate ? ` – ${formatDay(day.endDate)}` : '')
+  const label = formatDaySpan(day)
   const mine = cards.filter((card) => card.dayId === day.id)
   const dayStays = stays.filter((stay) => coversDay(stay, day))
   const atAnEnd = days.length > 1 && (day === days[0] || day === days.at(-1))

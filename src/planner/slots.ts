@@ -67,3 +67,7 @@ export function sortCards<T extends Place & Pick<Card, 'exactTime' | 'order'>>(c
     return first === second ? a.order - b.order : first - second
   })
 }
+
+/** Every card of one day, section by section. */
+export const inDayOrder = <T extends Place & Pick<Card, 'exactTime' | 'order'>>(cards: T[]): T[] =>
+  SLOTS.flatMap(({ id }) => sortCards(cards.filter((card) => slotOf(card) === id)))

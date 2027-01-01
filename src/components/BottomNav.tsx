@@ -10,7 +10,7 @@ export function BottomNav({ route }: { route: Route }) {
   return (
     <nav
       aria-label="Pages"
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
     >
       <div className="flex h-15">
         {NAV_ITEMS.map(({ route: target, label, icon: Icon }) => (
