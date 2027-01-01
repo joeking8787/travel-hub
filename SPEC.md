@@ -43,9 +43,9 @@ Because the compiled site is hosted on a **public** GitHub Pages URL:
 ## PART 2: DATA MODEL (Dexie / IndexedDB Schema)
 *(Note: No budgeting, pricing, or cost-tracking fields.)*
 
-- **`trips`:** `id`, `title`, `dateRangeLabel`, `startDate`, `endDate`, `routeBreadcrumbs` (`string[]`), `updatedAt`
+- **`trips`:** `id`, `title`, `dateRangeLabel`, `startDate`, `endDate`, `routeBreadcrumbs` (`string[]`), `updatedAt`, `lastBackup` (`{ at, kind: 'FULL' | 'TEXT' } | null`, stays on the device)
 - **`parts`:** `id`, `tripId`, `order`, `title` (e.g., *"PART 2: TOKYO"*), `subtitle` (e.g., *"3 Nights"*), `color`
-- **`days`:** `id`, `tripId`, `partId`, `date`, `endDate` (optional multi-day span), `routeLabel` (e.g., *"City B → City C"*), `order`
+- **`days`:** `id`, `tripId`, `partId` (`string | null`), `date`, `endDate` (optional multi-day span), `routeLabel` (e.g., *"City B → City C"*), `order`
 - **`stays` (Pure Logistics):** `id`, `tripId`, `hotelName`, `roomDetails`, `checkInDate`, `checkOutDate`, `breakfastIncluded` (`boolean`), `freeCancellationDeadline` (`string | null`), `notes`
 - **`cards` (Transit, Plans, Locations, & Backlog To-Dos):**
   - `id`, `tripId`
@@ -62,6 +62,7 @@ Because the compiled site is hosted on a **public** GitHub Pages URL:
   - `id`, `tripId`, `title`, `partId` (`string | null`), `linkedDayId` (`string | null`), `tags` (`string[]`), `content` (`string`, auto-saved), `isPinned` (`boolean`), `updatedAt`, `order`
 - **`attachments` (Screenshots, Maps, Timetables, QR Tickets):**
   - `id`, `tripId`, `fileName`, `mimeType`, `blob` (`Blob`), `thumbnailBlob` (`Blob | null`), `caption`, `targetType` (`'DAY' | 'CARD' | 'STAY' | 'RESEARCH' | 'UNASSIGNED'`), `dayId`, `cardId`, `stayId`, `researchNoteId`, `createdAt`
+- **`settings`:** `key`, `value` (which trip is open)
 
 ---
 
