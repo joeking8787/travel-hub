@@ -43,6 +43,6 @@ export function formatRange(start: string, end: string): string {
   return `${first} – ${long(end)}`
 }
 
-/** A timestamp in the device's own time zone and style. */
+/** `1 Jan 2027, 14:02`, in the device's own time zone. */
 export const formatTimestamp = (time: number) =>
-  new Date(time).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+  new Date(time).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })

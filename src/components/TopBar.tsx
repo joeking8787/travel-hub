@@ -2,19 +2,35 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Inbox, Map } from 'lucide-react'
 import { db } from '../db'
 import type { Route } from '../routing'
+import { getOpenTrip } from '../trips/tripStore'
 import { NAV_ITEMS } from './navigation'
 import { OfflineBadge } from './OfflineBadge'
 
 export function TopBar({ route }: { route: Route }) {
   const sharedCount = useLiveQuery(() => db.sharedInbox.count(), [], 0)
+  const trip = useLiveQuery(getOpenTrip)
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-surface pt-[env(safe-area-inset-top)]">
       <div className="flex h-14 items-center gap-2 px-3 md:px-4">
-        <a href="#/" className="flex h-11 items-center gap-2 rounded-md pr-2 font-bold whitespace-nowrap">
+        <a
+          href="#/"
+          aria-label="Travel Planner: all trips"
+          className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-md font-bold whitespace-nowrap hover:bg-hover md:px-2"
+        >
           <Map aria-hidden className="size-5 text-brand" />
-          Travel Planner
+          <span className={trip ? 'hidden lg:inline' : undefined}>Travel Planner</span>
         </a>
-        <nav aria-label="Pages" className="hidden gap-1 md:flex">
+        {trip && (
+          <a
+            href="#/trip"
+            aria-label={`Open trip: ${trip.title}`}
+            aria-current={route === 'trip' ? 'page' : undefined}
+            className="flex h-11 min-w-11 items-center rounded-md px-2 font-semibold hover:bg-hover aria-[current=page]:text-brand md:max-w-56"
+          >
+            <span className="truncate">{trip.title}</span>
+          </a>
+        )}
+        <nav aria-label="Pages" className="hidden shrink-0 gap-1 md:flex">
           {NAV_ITEMS.map(({ route: target, label }) => (
             <a
               key={target}
@@ -26,7 +42,7 @@ export function TopBar({ route }: { route: Route }) {
             </a>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           {sharedCount > 0 && (
             <a
               href="#/shared"

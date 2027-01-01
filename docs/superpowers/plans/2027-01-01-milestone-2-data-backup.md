@@ -30,8 +30,8 @@ Files: `src/db.ts`, `src/trips/{model,dates,tripStore,demoTrip}.ts` and tests
 
 Produces: `TripContents`; `readTrip(id)`; `createTrip({ title, startDate, endDate }): Promise<string>`; `openTrip(id)`; `deleteTrip(id): Promise<TripContents | undefined>`; `restoreTrip(contents)`; `addDemoTrip(): Promise<string>`; `checkTripDates(start, end): string | null`
 
-- [ ] Tests: v1 shared files survive the upgrade; dates create one day each across a month end; bad ranges refused; delete leaves other trips alone; restore is exact and harmless if repeated; the demo has 5 days and covers every category, status and slot.
-- [ ] Implement.
+- [x] Tests: v1 shared files survive the upgrade; dates create one day each across a month end; bad ranges refused; delete leaves other trips alone; restore is exact and harmless if repeated; the demo has 5 days and covers every category, status and slot.
+- [x] Implement.
 
 ## Task 2: Backup files
 
@@ -39,12 +39,12 @@ Files: `src/trips/{backup,backupSchema}.ts` and tests, `.gitignore`
 
 Produces: `exportTrip(id, kind: 'FULL' | 'TEXT'): Promise<File>`; `readBackup(file: Blob): Promise<Backup>` (throws `BackupError` with a user-facing message); `importBackup(backup, 'NEW' | 'REPLACE'): Promise<string>`
 
-- [ ] Tests: exact round trip for both kinds; each Review Focus line; newer version; missing image; text-only Replace keeps screenshots; copies share no ids.
-- [ ] Implement.
+- [x] Tests: exact round trip for both kinds; each Review Focus line; newer version; missing image; text-only Replace keeps screenshots; copies share no ids.
+- [x] Implement.
 
 ## Task 3: Screens
 
 Files: `src/pages/{WelcomePage,NewTripPage,TripPage}.tsx`, `src/components/{Toast,TopBar,ImportDialog,BlobThumbnail}.tsx`, `src/App.tsx`, `src/routing.ts`, `e2e/trips.spec.ts`
 
-- [ ] Browser tests: demo offline and after reload; export then import on a second device, offline; Replace confirm; delete and Undo with images intact; 44px and no overflow at 360px.
-- [ ] Implement.
+- [x] Browser tests: demo offline and after reload; export then import on a second device, offline; Replace confirm; delete and Undo with images intact; 44px and no overflow at 360px.
+- [x] Implement.
