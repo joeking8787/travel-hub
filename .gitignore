@@ -12,3 +12,7 @@ dist/
 
 # Original brief (split into the Markdown docs)
 BRIEF.txt
+
+# Test output
+test-results/
+playwright-report/
