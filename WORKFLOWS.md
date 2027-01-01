@@ -12,8 +12,8 @@
    - **Windows PC:** `Ctrl+V` pastes screenshots anywhere; hover reveals secondary actions; drag-and-drop works smoothly.
    - **Android:** Primary navigation and capture sit in the **bottom thumb zone**; all tap targets `>= 44×44px`; every drag-and-drop action has a **2-tap menu alternative**.
 5. **Logical Left-to-Right Funnel:** `Research` → `Planner` → `Calendar`.
-6. **One Place to Edit the Itinerary:** Trip details, Parts, Days, Stays and Cards are edited only in `Planner`. (`[→ Promote]` in `Research` can create a Card, which is then edited in `Planner`.) `Calendar` and `Print Summary` are read-only views of the same data.
-7. **Navigation:** Desktop top bar: `Research` | `Planner` | `Calendar`, plus a `[📄 Print Summary]` utility button in the header. Android bottom bar: `Research` | `Planner` | `Calendar` | `[+ Capture]`, with `[📄]` in the top header.
+6. **One Place to Edit the Itinerary:** Trip details, Parts, Days, Stays and Cards are edited only in `Planner`. (`[→ Promote]` in `Research` can create a Card, which is then edited in `Planner`.) `Calendar` and the printout are read-only views of the same data.
+7. **Navigation:** Desktop top bar: `Research` | `Planner` | `Calendar`, plus a `[📄 Print]` utility button in the header. Android bottom bar: `Research` | `Planner` | `Calendar` | `[+ Capture]`, with `[📄]` in the top header.
 
 ### 3.2 Universal Screenshot Capture Loop (PC `Ctrl+V` & Android `📷`)
 1. **Windows Contextual `Ctrl+V` (1 Step):** When focused/hovering inside a specific Day, Card, Stay, or Research Note, pressing `Ctrl+V` saves the clipboard image directly to that target in IndexedDB, renders its thumbnail immediately, and shows a toast (`"Attached to Thu 14 Jan • Card [Change Target]"`).
@@ -34,15 +34,19 @@
   - **Android:** Top horizontal Day Pill Strip with a `[☰ Days]` button opening the **Day Selector Sheet** | Center stacked Day slots | Bottom **Swipe-Up Backlog Tray (`▲ Backlog • N`)** above the bottom nav bar.
   - **`[1-Day | All Days]` Toggle:** `1-Day` focuses on the selected day. `All Days` scrolls smoothly through every day in the trip, and choosing a day in the navigator scrolls to it. Editing works the same in both.
   - **Trip, Parts & Days:** The Day Navigator (PC) / Day Selector Sheet (Android) holds the inline Trip Title and Dates editor, plus `[+ Part]` and `[+ Day]` to add, rename and remove Parts and Days.
+    - Changing the **start date** moves every day and stay with it. Cancellation deadlines stay put; a toast says to recheck bookings.
+    - Changing the **end date** adds empty days, or removes days from the end. Items on removed days go to the Backlog, their screenshots become unassigned, and stays that no longer fit are shortened or removed.
+    - `[+ Day]` adds a day at the start or end, and only the first or last day can be removed, so dates never have gaps.
+    - `[+ Part]` starts a Part at the selected day, up to the next Part. Removing a Part keeps its days.
   - **Day Header:** Date, inline editable route (`City A -> City B`), `🏨 STAY` banner, `📷` and the Day Screenshots Strip.
   - **Stay Popover (PC) / Drawer (Android):** Clicking the `🏨 STAY` banner, or `[+ Add Stay]` on a day without one, creates or edits a stay: hotel name, check-in/out dates, rooms, breakfast, cancellation deadline, notes and stay screenshots. A multi-night stay is one record, shown on every night it covers.
-  - **Fast Inline `[+]` Entry:** Every slot has a `[+]` that opens an input in place. `Enter` saves the card, clears the input and keeps focus for the next one. A time typed first (`14:00 Museum`) sets the card's exact time.
+  - **Fast Inline `[+]` Entry:** Every slot has a `[+]` that opens an input in place. `Enter` saves the card, clears the input and keeps focus for the next one. A time typed first (`14:00 Museum`) sets the card's exact time. The time decides the slot, so it moves to `Afternoon` even if typed under `Morning`. Within a slot, timed cards come first, in time order.
+  - **`Anytime` Strip:** Shown only on days that have plans with no time of day.
   - **Cards:** 1-click inline title edit, 1-click booking status cycling (`None` → `Not Booked` → `Booked` → `Buy at Venue` → `Pre-Ordered`), 1-click slot change, `📷` attach, and `[←]` return to Backlog.
 - **Page 3 — `Calendar`:**
   - Top **Readiness Radar Strip**: `🔴 X Not Booked` • `⏰ Upcoming Cancellation Deadlines` • `📷 X Offline Screenshots`.
   - Desktop: 7-column (`Mon–Sun`) grid with continuous multi-day **Stay Ribbons** spanning check-in to check-out nights, key event pills, unbooked dots, and `📷 N` badges. Clicking a day opens a **Quick-Peek Slide-Over Drawer** with `[Open in Planner]`.
   - Android: Clean vertical **Agenda Week Cards** preserving Stay bars and badges.
-- **Utility — `[📄 Print Summary]` (Read-Only):**
-  - Opens a modal (PC) / full-screen sheet (Android) with a clean itinerary summary: trip header, then each Part and Day with its stay, transit, plans, actions and screenshot thumbnails.
-  - `[Print / Save PDF]` opens the browser's print dialog. `@media print` outputs only the summary, in light colors with no app controls, and avoids splitting a day across pages.
-  - Nothing in it is editable; changes are made in `Planner`.
+- **Utility — `[📄 Print]`:**
+  - Opens the browser's print window directly; its own preview is the only preview.
+  - Prints the full itinerary, whichever page is open: trip header, then each Part and Day with its stay, transit, plans, actions, notes and screenshot thumbnails. `@media print` uses light colors, hides all app controls and avoids splitting a day across pages.

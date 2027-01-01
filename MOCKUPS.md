@@ -7,7 +7,7 @@
 ### 4.1 `Research` (Desktop)
 ```text
 +---------------------------------------------------------------------------------------------------+
-| [Trip: Sample Trip v]  |  [Research*] [Planner] [Calendar]  | [📄 Print Summary] [📷] [✓Offline]  |
+| [Trip: Sample Trip v]  |  [Research*] [Planner] [Calendar]  | [📄 Print] [📷] [✓Offline]          |
 +---------------------------------------------------------------------------------------------------+
 | Sub-view:  ( 📝 Research Notes )   ( 🖼️ Screenshot Vault [12] )                                    |
 +-------------------------------+-------------------------------------------------------------------+
@@ -30,7 +30,7 @@
 ```text
 Desktop:
 +---------------------------------------------------------------------------------------------------+
-| [Trip: Sample Trip v]  |  [Research] [Planner*] [Calendar]  | [📄 Print Summary] [📷] [✓Offline]  |
+| [Trip: Sample Trip v]  |  [Research] [Planner*] [Calendar]  | [📄 Print] [📷] [✓Offline]          |
 +------------------+------------------------------------------------+-------------------------------+
 | Sample Trip    ✎ | THU 14 JAN              [1-Day* | All Days]    | PERSISTENT BACKLOG (320px)    |
 | 11 – 26 Jan    ✎ | 📅 Thu 14 Jan  |  City A -> City B ✎  [+ 📷]   | [+ Quick add to Backlog... ]  |
@@ -110,10 +110,8 @@ Android Day Selector Sheet (opens from [☰ Days]):
 +---------------+---------------+---------------+---------------+---------------+----------+--------+
 ```
 
-### 4.4 `Print Summary` (Read-Only Modal / Sheet)
+### 4.4 Printout (from `[📄 Print]`, in the browser's print window)
 ```text
-+---------------------------------------------------------------------------------------------------+
-| Print Summary                                                          [🖨️ Print / Save PDF]  [x] |
 +---------------------------------------------------------------------------------------------------+
 |  SAMPLE TRIP 2027   •   11 Jan – 26 Jan  •  16 Days  •  City A → City B → City C → City D         |
 |  PART 2: CITY B (3 Nights)                                                                        |

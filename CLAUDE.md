@@ -29,7 +29,7 @@ Read the relevant doc before changing code:
 ### 4. One editor: `Planner`
 - Three tabs only: `Research`, `Planner`, `Calendar`. Never build an `Edit Doc` page or any Word-style document editor.
 - All itinerary editing (trip, parts, days, routes, stays, cards) lives in `Planner`. `Research` may only create cards through `[→ Promote]`.
-- `[📄 Print Summary]` is a read-only utility for PDF backup. Never add editing to it.
+- `[📄 Print]` opens the browser's print window with the full itinerary. Never add a preview screen or editing to it.
 
 ### 5. Anti-friction guardrails (`WORKFLOWS.md` §3.1–3.2)
 - Inline click-to-edit everywhere; no "Edit Mode" toggle.

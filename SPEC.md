@@ -8,7 +8,7 @@
 Build a 100% offline-capable, local-first Progressive Web App (PWA) for pre-trip research, card-based itinerary planning and editing, screenshot collection, and calendar visualization.
 - **Primary Platforms:** Windows PC (Edge/Chrome installed PWA) and Android (Chrome installed PWA / Add to Home Screen).
 - **Hosting:** Static build deployed to a **public GitHub Pages** repository (`https://<username>.github.io/<repo>/`).
-- **Pages:** Three tabs: `Research`, `Planner` and `Calendar`. All itinerary entry and editing happens in `Planner`; there is no document-style editor. A read-only `[📄 Print Summary]` utility produces a PDF backup.
+- **Pages:** Three tabs: `Research`, `Planner` and `Calendar`. All itinerary entry and editing happens in `Planner`; there is no document-style editor. A `[📄 Print]` button produces a read-only PDF backup.
 - **Core Requirement:** Once loaded once on a device, the entire app—UI, fonts, icons, trip data, research notes, and pasted/uploaded screenshots—must work **100% offline** with zero network requests.
 
 ### 1.2 CRITICAL PRIVACY RULE (Public GitHub Pages)
@@ -69,11 +69,11 @@ Because the compiled site is hosted on a **public** GitHub Pages URL:
 
 ## PART 6: BACKUP & IMPLEMENTATION MILESTONES
 - **Portable Backups:** Export/Import `.tripbundle.zip` (`trip.json` + `/screenshots/*`) and text-only `.trip.json`, with `"Import as New"` or `"Replace Existing"` modes + subtle *"Last backup"* indicator.
-- **PDF Backup:** `[📄 Print Summary]` opens a read-only itinerary summary with `@media print` styling, saved as a PDF through the browser's own print dialog. It has no editing controls and cannot be re-imported.
+- **PDF Backup:** `[📄 Print]` opens the browser's own print window with the full itinerary, styled by `@media print`. There is no separate preview screen, and the PDF cannot be re-imported.
 - **Milestones for Claude Code:**
   1. **Foundation:** Vite + React + TS + Tailwind + `lucide-react` + `Dexie` + `vite-plugin-pwa` (including `share_target`, `base: './'`, zero CDNs, `.github/workflows/deploy.yml`).
   2. **Data & Backup:** IndexedDB schema, Demo Trip seeder, `.tripbundle.zip` / `.json` export-import.
   3. **Screenshot Engine:** Global + contextual `Ctrl+V` paste, drag-drop, Android `📷` picker, thumbnail generator, and zoomable Lightbox viewer.
   4. **Planner + Visible Backlog:** 3-tab navigation; time-slot board with fast inline `[+]` entry, `[1-Day | All Days]` toggle, inline trip title/dates, Part, Day and route editing, Stay popover, and persistent Backlog with drag-drop & 2-tap `[Assign ->]`.
-  5. **Calendar + Print Summary:** Weekly Calendar with Stay ribbons, Readiness Radar & Quick-Peek drawer; read-only `[📄 Print Summary]` with `@media print`.
+  5. **Calendar + Print:** Weekly Calendar with Stay ribbons, Readiness Radar & Quick-Peek drawer; `[📄 Print]` full itinerary with `@media print`.
   6. **Research Hub & Mobile Polish:** Auto-saving Research scratchpads with 1-click `[→ Promote]` to Backlog/Day, Screenshot Vault sub-tab, offline verification, `44px` Android touch ergonomics.
